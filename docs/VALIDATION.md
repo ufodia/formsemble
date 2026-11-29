@@ -1,5 +1,11 @@
 # Validation scope
 
+## Comparable visual repair smoke check, 2026-11-30
+
+In a synthetic appointment form in local Chrome 158 on Windows, the invalid-code message covered the retry button at 320 × 700 CSS px. The untouched fixture left the button usable at 880 × 700 CSS px. The checker accepted ordinary evidence references for both files under the legacy format and rejected the differing widths when the record described them as a comparison.
+
+After a CSS fix, the 320 × 700 captures showed the message moving above an unobscured button. The checker accepted the paired record, and a corrected submission reached the confirmation. Screen-reader behavior and general design quality were outside this check.
+
 ## Patch and handoff smoke check, 2026-11-26
 
 A synthetic Turkish appointment form reproduced a clipped submit label at 320 CSS px in local Chrome 158 on Windows. After a CSS-only change, the label fit at 320 and 880 CSS px. Tab reached the existing submit button. Pressing Enter with an invalid appointment code showed feedback and kept the entered text. Clicking submit with the corrected code showed confirmation through the existing handler.

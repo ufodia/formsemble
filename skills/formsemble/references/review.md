@@ -6,6 +6,7 @@
 - [Inspect the rendered result](#inspect-the-rendered-result)
 - [Check access and resilience](#check-access-and-resilience)
 - [Turn critique into repairs](#turn-critique-into-repairs)
+- [Compare the same rendered state](#compare-the-same-rendered-state)
 - [Record the actual evidence](#record-the-actual-evidence)
 - [Use the optional checker](#use-the-optional-checker)
 - [Scope completion language](#scope-completion-language)
@@ -67,6 +68,12 @@ Use **blocker** for a broken essential task or serious violated constraint; **ma
 
 Resolve in-scope material defects, then recheck the changed result and affected shared contexts. A fix that causes another regression is incomplete. Defer optional polish with a reason when appropriate. Do not relabel an unresolved blocker as minor to finish.
 
+## Compare the same rendered state
+
+For a material visual repair, capture the state where the defect appears before editing, then reopen that state after the fix. Keep the screen or route, viewport and zoom, theme, locale, test data, scroll position, and relevant input state comparable. For an obscured action after a form error, submit the same invalid input and inspect the action again at the affected width. Capture success or recovery separately if its behavior also matters.
+
+Inspect both images and record which visible condition changed. Keep runtime observations alongside the images when the repair affects behavior. If the baseline is unavailable, report the observed current state and any available reproduction or source evidence. Label a different viewport, state, or data set as a separate check.
+
 ## Record the actual evidence
 
 For ordinary work, a compact report with actual artifact links is enough. Use the JSON record when scope, handoffs, or stale-artifact risk justify it. Keep it in the project or authorized output location, never in the installed skill.
@@ -94,7 +101,11 @@ Capture the version actually observed. A changed hash calls for reviewing the af
 - Every check: unique `id`, `status`, `method`, nonempty `expected`, string `observed`, string `reason`, and `evidence` array. Include all six IDs above. Additional checks are allowed.
 - Methods: `source`, `runtime`, `visual`, `automated`, `human`, `simulation`, or `none`. Use `runtime` for automated interaction tests that actually exercise the UI; reserve `human` for real human observations.
 - Each evidence object: relative `path`, `sha256`, `kind` (`image`, `log`, or `notes`), and nonempty `description` describing what it establishes.
-- Each finding: unique `id`, `severity` (`blocker`, `major`, `minor`), `status` (`open`, `fixed`, `deferred`), nonempty `description`, `evidence`, and an optional `reason` that is required when deferred.
+- Each finding: unique `id`, `severity` (`blocker`, `major`, `minor`), `status` (`open`, `fixed`, `deferred`), nonempty `description`, `evidence`, an optional `reason` required when deferred, and an optional `comparison` for paired images.
+
+A `comparison` object has `before` and `after`. Each contains an `image` evidence object and four matching nonempty strings. Use `surface` for the route or screen, `state` for the reproduced condition, `viewport` for the viewport/device and zoom, and `setup` for other controls needed to reproduce the rendering. For example, both captures may declare `/appointments`, `invalid code submitted`, `320 × 700 CSS px at 100%`, and `Chrome, light mode, Turkish, same fixture code and scroll position`.
+
+Use a separate image path for each capture and state what was visible in each image description. A valid pair supplies current image evidence for a fixed finding. Fixed comparisons require different image hashes. Open or deferred comparisons can record unchanged images. For a behavior-only repair, record runtime evidence in `evidence`. The checker matches the declared fields and verifies file bytes. Inspect the actual images to assess the visual change.
 
 Keep the actionable finding details inside `description`, since extra keys are rejected. For example: `"Location: narrow visit form after an error. Observation: entered values disappear. Consequence: the person must re-enter data. Correction: retain values and associate the error with its control. Recheck: repeat the failed submission, correct it, and finish."` Use forward slashes in all recorded paths. List each reviewed artifact path once. Spelling variants such as `./ui.html` and `ui.html` count as the same path. UTF-8 reports may include a byte-order mark.
 

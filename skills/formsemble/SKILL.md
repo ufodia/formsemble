@@ -84,7 +84,7 @@ Read [review and evidence](references/review.md) for Flow and Studio work. Use t
 2. Exercise the primary action and its important recovery path when implementation is in scope. A screenshot does not establish functionality.
 3. Check relevant accessibility and content resilience, including keyboard/focus when applicable, contrast, names/labels, long text, and narrow layouts. Describe the checks performed; do not imply a full compliance audit.
 4. For substantial changes with a fresh reviewer and image inspection available, run an **unprimed screen reading**: give the reviewer only the rendered artifact and minimal situation, withhold the product explanation, and ask what the interface enables and what happens next. Then compare with the contract. Treat discrepancies as diagnostic hypotheses to investigate, not findings from real users. Otherwise label the check as self-review or unavailable.
-5. Record actionable defects: location/state, observation, user consequence, evidence, severity, smallest sufficient repair, and recheck condition. Fix blockers and major issues within scope; inspect the changed result again.
+5. Record the location and state, observation, user consequence, supporting evidence, severity, smallest repair, and recheck condition. For material visual repairs, compare the same affected state before and after when you can capture both. Fix blockers and major issues within scope and inspect the changed result again.
 
 Keep separate statuses for intent, task completion, visual craft, accessibility checks, responsiveness/content fit, and behavior preservation: **pass**, **fail**, **not tested**, or **not applicable with a reason**. "Tool unavailable" means not tested. Do not average failures into a favorable overall score.
 

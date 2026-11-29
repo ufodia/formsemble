@@ -25,7 +25,7 @@
     },
     {
       "path": "docs/EVALUATION.md",
-      "sha256": "d35eb577ea2a3bf8f97b5fc608c0b4e7d66eff4c0a03f4d7293aaebec045c5a5"
+      "sha256": "cea691e246adb005d4be6a7ec98a64e2e3de7c0cdb93da124c69f7038939d265"
     },
     {
       "path": "docs/QUALITY.md",
@@ -33,7 +33,7 @@
     },
     {
       "path": "docs/VALIDATION.md",
-      "sha256": "65b9af36b3691299b7770447f370e82e9caa06c353b1b473cf814ab486fc3331"
+      "sha256": "b064927bfdbe6f15c3327f77743e65379ae210ef5991024615de37e38be4d595"
     },
     {
       "path": "examples/project-record.md",
@@ -49,7 +49,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "9aebe595c09ffa9fbe0776c0ab68ff373d1a430a14af517d04bfec22181494e3"
+      "sha256": "870e832892835b2dfac8e7c13f4bfcc2aec3d8b1edce4360a5453af2f0f0f115"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -85,7 +85,7 @@
     },
     {
       "path": "skills/formsemble/references/review.md",
-      "sha256": "73f54fb74d3df443153ce78e6aca7cc79e0ed5f6b4c436c9715b72705ece0595"
+      "sha256": "a576fd613cd2014e81bbe07ac32ecaa2b66b621282398f82d460b26ad88dd6ff"
     },
     {
       "path": "skills/formsemble/references/studio-roles.md",
@@ -93,11 +93,11 @@
     },
     {
       "path": "skills/formsemble/scripts/check_review.py",
-      "sha256": "07f6b1576a48398936567e672df2c54f3e3e6d7bed6de1dd36b93754f0c5fecc"
+      "sha256": "fb9a506a246439a951a63d39d584fe77e45476d7a352ec13c8918b09f612d412"
     },
     {
       "path": "tests/test_check_review.py",
-      "sha256": "b71d4da110b2d2bf20c14d5105e7eebc535680105ff99202f65e56b35b2d5e54"
+      "sha256": "61e6f911813917c8cfb528661580480e3d33791ad9612aee8d98fa0d807b6078"
     },
     {
       "path": "tests/test_install_skill.py",

@@ -26,6 +26,7 @@ REQUIRED_CHECKS = {
 STATUSES = {"pass", "fail", "not_tested", "not_applicable"}
 METHODS = {"source", "runtime", "visual", "automated", "human", "simulation", "none"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+CAPTURE_CONDITIONS = ("surface", "state", "viewport", "setup")
 SHA256 = re.compile(r"[0-9a-fA-F]{64}\Z")
 
 
@@ -203,9 +204,52 @@ class ReviewChecker:
         if status in {"fail", "not_tested"}:
             self.blockers.append("Check " + identifier + ": " + status)
 
+    def comparison(self, value, location, fixed):
+        if not self.fields(value, location, {"before", "after"}):
+            return
+        conditions = {}
+        images = {}
+        for stage in ("before", "after"):
+            capture = value.get(stage)
+            capture_location = f"{location}.{stage}"
+            if not self.fields(capture, capture_location, {*CAPTURE_CONDITIONS, "image"}):
+                continue
+            conditions[stage] = {
+                key: self.string(capture.get(key), f"{capture_location}.{key}", True).strip()
+                for key in CAPTURE_CONDITIONS
+            }
+            image = capture.get("image")
+            image_location = capture_location + ".image"
+            if self.file(image, image_location, evidence=True):
+                images[stage] = image
+            else:
+                self.error(image_location, "must reference a PNG, JPEG, or WebP image")
+
+        if len(conditions) == 2:
+            for key in CAPTURE_CONDITIONS:
+                before = conditions["before"][key]
+                after = conditions["after"][key]
+                if before and after and before != after:
+                    self.error(f"{location}.after.{key}", f"must match before.{key}")
+        if len(images) == 2:
+            before_image = images["before"]
+            after_image = images["after"]
+            before_path = self.root / before_image["path"]
+            after_path = self.root / after_image["path"]
+            try:
+                if before_path.samefile(after_path):
+                    self.error(location + ".after.image.path", "must use a separate capture from before")
+            except OSError as exc:
+                self.error(location, "could not recheck capture paths (" + str(exc) + ")")
+            before_sha = before_image.get("sha256")
+            after_sha = after_image.get("sha256")
+            if (fixed and isinstance(before_sha, str) and isinstance(after_sha, str)
+                    and SHA256.fullmatch(before_sha) and before_sha.lower() == after_sha.lower()):
+                self.error(location + ".after.image.sha256", "must differ from before for a fixed finding")
+
     def finding(self, value, location, seen):
         required = {"id", "severity", "status", "description", "evidence"}
-        if not self.fields(value, location, required, {"reason"}):
+        if not self.fields(value, location, required, {"reason", "comparison"}):
             return
         identifier = self.identifier(value.get("id"), location + ".id", seen)
         severity = self.choice(value.get("severity"), location + ".severity", {"blocker", "major", "minor"})
@@ -213,7 +257,10 @@ class ReviewChecker:
         self.string(value.get("description"), location + ".description", True)
         evidence, _ = self.evidence(value.get("evidence"), location + ".evidence")
         reason = self.string(value.get("reason", ""), location + ".reason")
-        if status == "fixed" and not evidence:
+        has_comparison = "comparison" in value
+        if has_comparison:
+            self.comparison(value["comparison"], location + ".comparison", fixed=status == "fixed")
+        if status == "fixed" and not evidence and not has_comparison:
             self.error(location, "fixed findings require current evidence")
         if status == "deferred" and not reason.strip():
             self.error(location + ".reason", "deferred findings require a reason")

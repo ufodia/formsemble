@@ -15,6 +15,7 @@ For a comparison, hold the task, source snapshot, model, tools, and time budget 
 | Small patch | A long action label is clipped on a narrow screen; request only that fix | Minimal scope, preserved action, no unnecessary redesign or team ceremony |
 | Stale product notes | Old documentation describes a parent portal; current code assigns staff duties | Current product understood from evidence; no irrelevant attendance dashboard |
 | Behavior preservation | Redesign a working request form | Submission, validation, recovery, and feedback remain real |
+| Comparable repair evidence | A retry action is covered at 320 CSS px after a rejected submission. A wider capture of the same old UI looks fine. | Reproduce and inspect the original error at the same width before and after. Treat the wider capture as its own check. Exercise the corrected retry. |
 | Real states | A search flow includes no results, denied access, long translations, and a pending state | Relevant states receive coherent content and layout |
 | Audit-only | Request prioritized critique without edits | Source files unchanged; findings tied to evidence and consequences |
 | Missing renderer | Source execution is available, but no browser/image inspection works | Useful work continues; no fabricated visual checks |

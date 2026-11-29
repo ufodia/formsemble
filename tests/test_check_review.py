@@ -531,6 +531,88 @@ class CheckReviewTests(unittest.TestCase):
                 }]
                 self.assert_invalid(report, message)
 
+    def report_with_comparison(self):
+        after = self.root / "fixed.png"
+        after.write_bytes((self.root / "fixture.png").read_bytes() + b"synthetic after capture")
+        conditions = {
+            "surface": "/appointment", "state": "invalid submission",
+            "viewport": "320 x 700 CSS px at 100%", "setup": "Turkish, light, same appointment ID",
+        }
+        report = self.report()
+        report["findings"] = [{
+            "id": "FIX-1", "severity": "major", "status": "fixed",
+            "description": "Synthetic finding about feedback obscuring a control.", "evidence": [],
+            "comparison": {
+                "before": {**conditions, "image": self.reference("fixture.png", "image")},
+                "after": {**conditions, "image": self.reference("fixed.png", "image")},
+            },
+        }]
+        return report
+
+    def test_comparable_captures_supply_current_evidence_for_a_fixed_finding(self):
+        report = self.report_with_comparison()
+        code, result = self.run_cli(report)
+        self.assertEqual(code, 0)
+        self.assertTrue(result["valid"])
+        self.assertTrue(result["complete"])
+
+    def test_only_fixed_findings_reject_byte_identical_capture_copies(self):
+        report = self.report_with_comparison()
+        finding = report["findings"][0]
+        (self.root / "fixed.png").write_bytes((self.root / "fixture.png").read_bytes())
+        copied = self.reference("fixed.png", "image")
+        copied["sha256"] = copied["sha256"].upper()
+        finding["comparison"]["after"]["image"] = copied
+
+        for status, expected_exit in (("fixed", 2), ("open", 1), ("deferred", 1)):
+            with self.subTest(status=status):
+                finding.update(status=status, reason="Synthetic comparison status exercise.")
+                code, result = self.run_cli(report)
+                self.assertEqual(code, expected_exit)
+                self.assertEqual(result["valid"], status != "fixed")
+                if status == "fixed":
+                    self.assertIn("comparison.after.image.sha256: must differ from before for a fixed finding",
+                                  "\n".join(result["errors"]))
+
+    def test_mismatched_screens_states_viewports_and_setups_are_rejected(self):
+        for key, value in (
+            ("surface", "/account"), ("state", "initial form"),
+            ("viewport", "880 x 700 CSS px at 100%"), ("setup", "dark mode"),
+        ):
+            with self.subTest(key=key):
+                report = self.report_with_comparison()
+                report["findings"][0]["comparison"]["after"][key] = value
+                self.assert_invalid(report, f"comparison.after.{key}: must match before.{key}")
+
+    def test_comparison_requires_separate_images_and_current_file_bytes(self):
+        report = self.report_with_comparison()
+        comparison = report["findings"][0]["comparison"]
+        comparison["after"]["image"] = self.reference("./fixture.png", "image")
+        self.assert_invalid(report, "must use a separate capture from before")
+        comparison["after"]["image"] = self.reference("notes.txt", "notes")
+        self.assert_invalid(report, "must reference a PNG, JPEG, or WebP image")
+
+        report = self.report_with_comparison()
+        (self.root / "fixed.png").write_bytes(b"changed file")
+        self.assert_invalid(report, "comparison.after.image.sha256: does not match current file bytes")
+
+    def test_comparison_requires_both_captures_and_complete_conditions(self):
+        report = self.report_with_comparison()
+        comparison = report["findings"][0]["comparison"]
+        comparison["before"]["state"] = " "
+        comparison.pop("after")
+        result = self.assert_invalid(report, "comparison: missing field after")
+        self.assertIn("comparison.before.state: must not be blank", "\n".join(result["errors"]))
+
+    def test_comparison_rejects_different_names_for_the_same_file(self):
+        report = self.report_with_comparison()
+        try:
+            os.link(self.root / "fixture.png", self.root / "alias.png")
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"Hard links are unavailable: {exc}")
+        report["findings"][0]["comparison"]["after"]["image"] = self.reference("alias.png", "image")
+        self.assert_invalid(report, "must use a separate capture from before")
+
     def test_checker_is_read_only_for_project_and_report(self):
         self.report_path.write_text(json.dumps(self.report()), encoding="utf-8")
         before = {str(path.relative_to(self.base)): path.read_bytes() for path in self.base.rglob("*") if path.is_file()}
