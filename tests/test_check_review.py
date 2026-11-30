@@ -288,6 +288,42 @@ class CheckReviewTests(unittest.TestCase):
                 self.assertEqual(result["valid"], method in {"runtime", "human"})
                 self.assertEqual(result["complete"], method in {"runtime", "human"})
 
+    def test_opted_in_interaction_pass_needs_runtime_evidence_beside_stills(self):
+        report = self.report()
+        task = self.check_by_id(report, "task")
+        still = self.reference("fixture.png", "image")
+        task["evidence"] = [still]
+        self.assertTrue(self.checked(report)["complete"])
+
+        task["interaction"] = {"initial_state": "Synthetic rejection shown", "action": "Submit the corrected input"}
+        self.assert_invalid(report, "interaction pass requires a log or observation notes")
+        for kind, method in (("log", "runtime"), ("notes", "human")):
+            with self.subTest(kind=kind, method=method):
+                task.update(method=method, evidence=[still, self.reference("notes.txt", kind)])
+                self.assertTrue(self.checked(report)["complete"])
+
+    def test_additional_interaction_check_cannot_pass_as_visual_review(self):
+        report = self.report()
+        extra = copy.deepcopy(self.check_by_id(report, "visual"))
+        extra["id"] = "motion-cancel"
+        extra["interaction"] = {"initial_state": "Drawer is opening", "action": "Press Escape"}
+        extra["evidence"].append(self.reference("notes.txt", "notes"))
+        report["checks"].append(extra)
+        self.assert_invalid(report, "interaction pass requires runtime or human observation")
+
+    def test_untested_interaction_can_preserve_a_plan_without_runtime_evidence(self):
+        report = self.report()
+        task = self.check_by_id(report, "task")
+        task.update(status="not_tested", method="none", observed="", evidence=[], reason="Preview unavailable.",
+                    interaction={"initial_state": "Synthetic rejected submission", "action": "Retry with corrected input"})
+        code, result = self.run_cli(report)
+        self.assertEqual(code, 1)
+        self.assertTrue(result["valid"])
+        self.assertIn("Check task: not_tested", result["blockers"])
+        task["interaction"]["action"] = " "
+        self.assert_invalid(report, "interaction.action: must not be blank")
+
+
     def test_human_is_a_declaration_not_machine_verified_identity(self):
         report = self.report()
         for check in report["checks"]:

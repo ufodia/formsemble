@@ -25,7 +25,7 @@
     },
     {
       "path": "docs/EVALUATION.md",
-      "sha256": "cea691e246adb005d4be6a7ec98a64e2e3de7c0cdb93da124c69f7038939d265"
+      "sha256": "78e7973873f6dd63c010c7f73271b8753d26d8f80e0427f8dd851dbffc858efc"
     },
     {
       "path": "docs/QUALITY.md",
@@ -33,7 +33,7 @@
     },
     {
       "path": "docs/VALIDATION.md",
-      "sha256": "b064927bfdbe6f15c3327f77743e65379ae210ef5991024615de37e38be4d595"
+      "sha256": "a4f626880cde3ffefac2e25ed22f60b1a6a00d6a28f36f5ea08162fd6103acd4"
     },
     {
       "path": "examples/project-record.md",
@@ -49,7 +49,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "870e832892835b2dfac8e7c13f4bfcc2aec3d8b1edce4360a5453af2f0f0f115"
+      "sha256": "a8dfbb3751a5c357b6d48393929f327e19575ae05385f13ca03816f7b64cdab1"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -57,7 +57,7 @@
     },
     {
       "path": "skills/formsemble/assets/project-note-template.md",
-      "sha256": "aa5dcae406e3ff2386cd6b03b2566052714ef4ae67c005129150b69889835f34"
+      "sha256": "fe795f4c876118f9120a788e0a284c45accd864353612ed871595fbb435b8c85"
     },
     {
       "path": "skills/formsemble/assets/review-template.json",
@@ -65,11 +65,11 @@
     },
     {
       "path": "skills/formsemble/references/art-direction.md",
-      "sha256": "5035e1199a6d2b3a12b435b75a8d2112cd83f77965f879f754ed900cd9464ac5"
+      "sha256": "22340dde5ecc087fe3274bea045ff0fdf2a61947a76797a2ad4cf3f35cbc6479"
     },
     {
       "path": "skills/formsemble/references/implementation.md",
-      "sha256": "b5e734c1d6e24a5fa3df16acaa9ccdec9dcb1f4e581ddea5c600067271215bee"
+      "sha256": "ce97259a197e6492833fd08354fcc81d926b6dc7b9b549f2c6c4b63ba4c4163d"
     },
     {
       "path": "skills/formsemble/references/portability.md",
@@ -85,7 +85,7 @@
     },
     {
       "path": "skills/formsemble/references/review.md",
-      "sha256": "a576fd613cd2014e81bbe07ac32ecaa2b66b621282398f82d460b26ad88dd6ff"
+      "sha256": "10db9e14f120c6b812bcc2f6065e2a1f4ea04b037960af86ab459aa21482b4ee"
     },
     {
       "path": "skills/formsemble/references/studio-roles.md",
@@ -93,11 +93,11 @@
     },
     {
       "path": "skills/formsemble/scripts/check_review.py",
-      "sha256": "fb9a506a246439a951a63d39d584fe77e45476d7a352ec13c8918b09f612d412"
+      "sha256": "57b193cde1d54a4ac924d58722d0fc059dcdaa8369694c7f2408455f31f54acf"
     },
     {
       "path": "tests/test_check_review.py",
-      "sha256": "61e6f911813917c8cfb528661580480e3d33791ad9612aee8d98fa0d807b6078"
+      "sha256": "4edaeb7f55c5492060ca266350f5676d0b0d257c71475dd9bc99b8c03e9c5662"
     },
     {
       "path": "tests/test_install_skill.py",

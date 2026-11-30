@@ -22,7 +22,9 @@ List the actual routes, actions, state meanings, permissions, or integrations at
 ## Visual direction
 
 - Selected direction and status (working recommendation or user selected):
-- Product-specific signature and reason:
+- Domain fact, source or assumption, and product-specific signature:
+- First view and later task/state where the direction is visible:
+- Motion purpose and static or reduced-motion behavior, when relevant:
 - Relevant composition, typography, color, density, and motion decisions:
 - Canonical components/tokens:
 - Rejected direction and contextual reason, if useful:
@@ -38,4 +40,4 @@ Identify the actual artifact/version reviewed. Keep intent, task completion, vis
 
 ## Open issues
 
-Record unresolved assumptions, concrete defects, missing capabilities, and the next relevant action. Do not fill missing evidence with predicted results.
+Record unresolved assumptions, concrete defects, missing capabilities, and the next relevant action. For material temporary content, record its surface, location in the project, and replacement needed before public use.

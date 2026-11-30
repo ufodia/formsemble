@@ -46,6 +46,8 @@ Use supplied or authorized product assets and check their fit. Prefer real typog
 
 If final assets are missing, use a clearly identified temporary treatment without inventing brand facts. State whether external fonts or images introduce a runtime dependency. Avoid new remote requests when local assets meet the task.
 
+For a preview with temporary content, mark it where a viewer could take it for real and keep the source location easy to edit. In the handoff, identify each material placeholder by surface and say what would replace it, such as approved project photos, a verified metric, or a real contact destination. Check any exported page or share preview that includes it. Keep the list in the project record only when it helps the next owner.
+
 ## Check performance risks introduced by the design
 
 When the change adds large images, fonts, animation, expensive rendering, or a long list, inspect the relevant loading and interaction costs. Use appropriately sized assets, reserve image space to reduce layout movement, and avoid unnecessary font variants or perpetual animation. Preserve existing list/windowing behavior when it matters. Measure with available project tools when a concrete risk warrants it; do not invent timings, require a new performance service, or apply one universal score as a design gate.

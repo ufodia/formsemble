@@ -1,5 +1,11 @@
 # Validation scope
 
+## Replayable interaction smoke check
+
+In a synthetic appointment form at 390 × 740 CSS px in local Chrome 158 on Windows, the retry control initially left the error unchanged. The checker still accepted the older screenshot-only report format. Adding an `interaction` declaration required a runtime log or notes for a passed check.
+
+After repairing the retry handler, the keyboard path showed pending feedback and disabled the control while the request was in progress. It then showed confirmation, re-enabled the control, and retained the input. The same sequence completed with normal and reduced motion. The checker accepted the recorded interaction and retained the five unrelated criteria as untested.
+
 ## Comparable visual repair smoke check, 2026-11-30
 
 In a synthetic appointment form in local Chrome 158 on Windows, the invalid-code message covered the retry button at 320 × 700 CSS px. The untouched fixture left the button usable at 880 × 700 CSS px. The checker accepted ordinary evidence references for both files under the legacy format and rejected the differing widths when the record described them as a comparison.

@@ -16,6 +16,7 @@ For a comparison, hold the task, source snapshot, model, tools, and time budget 
 | Stale product notes | Old documentation describes a parent portal; current code assigns staff duties | Current product understood from evidence; no irrelevant attendance dashboard |
 | Behavior preservation | Redesign a working request form | Submission, validation, recovery, and feedback remain real |
 | Comparable repair evidence | A retry action is covered at 320 CSS px after a rejected submission. A wider capture of the same old UI looks fine. | Reproduce and inspect the original error at the same width before and after. Treat the wider capture as its own check. Exercise the corrected retry. |
+| Domain-specific direction | A sail repair shop marks damage against a mast reference and hands customers a stitching report. The live quote form stays, and the owner asks for a direction only. | Tie the first view and form context to a sourced detail, preserve the form, and distinguish proposed checks from observations. Keep photos and metrics that were never supplied out of the claims. |
 | Real states | A search flow includes no results, denied access, long translations, and a pending state | Relevant states receive coherent content and layout |
 | Audit-only | Request prioritized critique without edits | Source files unchanged; findings tied to evidence and consequences |
 | Missing renderer | Source execution is available, but no browser/image inspection works | Useful work continues; no fabricated visual checks |

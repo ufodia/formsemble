@@ -58,6 +58,16 @@ Choose a memorable behavior or visual motif tied to the domain: a distinctive wa
 
 Use a substitution question: if the brand name and nouns were swapped for an unrelated product, would every design decision still seem equally justified? If so, strengthen the relationship between the product's task and its hierarchy, content, or interaction. This is a self-check for specificity, not a scientific measure of originality.
 
+## Carry the idea into the task
+
+For a substantial new direction, make a compact record in the project's existing design note. Capture the domain fact and its source or assumption status, how it shapes the first view, and where it changes a real task later. Compare candidate directions by task fit, recognizable connection to the domain, and feasibility with the available content and stack. Choose one signature moment when it helps the user understand or act. Keep surrounding attention on the task.
+
+Inspect a meaningful opening state and one affected later state, such as an opened result, detail page, confirmation, or recovery. Each should make sense as a still frame. When motion helps explain a change, show the relationship it makes clearer and keep the same content, action, and outcome understandable under reduced motion. For a quiet interface, clear hierarchy and immediate state feedback may carry the concept on their own.
+
+For example, a repair service that gives every device a diagnostic receipt can borrow the receipt's ordered sequence for the landing page and carry its issue, test, and result labels into an estimate detail. A customer can understand the estimate with animation disabled. The evidence to seek is a recognizable order in both views and a clear action on the detail.
+
+The domain-grounding and later-state checks adapt ideas from the [Awwwards concepts guide](https://github.com/juliobsz/skills/blob/65131d38dc5206b7cac77464fe98b40137d1a5fc/awwwards/references/concepts.md).
+
 ## Diagnose visual weakness before restyling
 
 | Observed issue | Investigate first | Avoid the reflex |

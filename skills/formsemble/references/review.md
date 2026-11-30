@@ -7,6 +7,7 @@
 - [Check access and resilience](#check-access-and-resilience)
 - [Turn critique into repairs](#turn-critique-into-repairs)
 - [Compare the same rendered state](#compare-the-same-rendered-state)
+- [Replay important interactions](#replay-important-interactions)
 - [Record the actual evidence](#record-the-actual-evidence)
 - [Use the optional checker](#use-the-optional-checker)
 - [Scope completion language](#scope-completion-language)
@@ -74,6 +75,16 @@ For a material visual repair, capture the state where the defect appears before 
 
 Inspect both images and record which visible condition changed. Keep runtime observations alongside the images when the repair affects behavior. If the baseline is unavailable, report the observed current state and any available reproduction or source evidence. Label a different viewport, state, or data set as a separate check.
 
+## Replay important interactions
+
+Start from the implicated route and state on the running build. Check that the intended variant loaded. A login wall, unexpected empty shell, or browser error may leave the planned path untested. Record the observed obstruction with the affected state.
+
+Exercise the action with the intended input method. Record the starting state, input or gesture, and resulting state. Where users wait or can act during a transition, inspect pending feedback and what happens on interruption or repeat input. For a failed submission or opened dialog, follow the relevant recovery or exit and confirm the resulting state, including retained data or restored focus when applicable. Capture the few phases that distinguish success from failure.
+
+When motion affects feedback, visibility, or availability of a control, replay that interaction with normal and reduced motion. Record which preference was active and whether the task and state change completed under each setting. A still can show the state at capture time. Keep timing, focus, or input claims in runtime notes or a test log.
+
+For an independent first reading, give a fresh reviewer the rendered evidence and the user situation needed to interpret it. Ask what action looks possible, what changed, and which evidence supports the answer. Hold the intended interpretation and prior verdict until after the first reading. Label a review by the builder as self-review.
+
 ## Record the actual evidence
 
 For ordinary work, a compact report with actual artifact links is enough. Use the JSON record when scope, handoffs, or stale-artifact risk justify it. Keep it in the project or authorized output location, never in the installed skill.
@@ -98,10 +109,12 @@ Capture the version actually observed. A changed hash calls for reviewing the af
 
 - Top level: integer `schema_version: 1`, nonempty `scope`, `artifact`, `checks`, `findings`.
 - `artifact`: a nonempty `label` and at least one file object with relative `path` and 64-digit `sha256`.
-- Every check: unique `id`, `status`, `method`, nonempty `expected`, string `observed`, string `reason`, and `evidence` array. Include all six IDs above. Additional checks are allowed.
+- Every check: unique `id`, `status`, `method`, nonempty `expected`, string `observed`, string `reason`, and `evidence` array. Include all six IDs above. Additional checks and an optional `interaction` object are allowed.
 - Methods: `source`, `runtime`, `visual`, `automated`, `human`, `simulation`, or `none`. Use `runtime` for automated interaction tests that actually exercise the UI; reserve `human` for real human observations.
 - Each evidence object: relative `path`, `sha256`, `kind` (`image`, `log`, or `notes`), and nonempty `description` describing what it establishes.
 - Each finding: unique `id`, `severity` (`blocker`, `major`, `minor`), `status` (`open`, `fixed`, `deferred`), nonempty `description`, `evidence`, an optional `reason` required when deferred, and an optional `comparison` for paired images.
+
+Use `interaction` to make a material check replayable. Set `initial_state` to the setup and starting state, and `action` to the input or sequence attempted. Record the result in the existing `observed` field. A passed interaction requires `runtime` or `human` as its method and at least one hashed `log` or `notes` entry in `evidence`. Attach any useful images alongside it. For an untested path, retain the planned action and record the reason. Reports without `interaction` retain their existing format and validation behavior.
 
 A `comparison` object has `before` and `after`. Each contains an `image` evidence object and four matching nonempty strings. Use `surface` for the route or screen, `state` for the reproduced condition, `viewport` for the viewport/device and zoom, and `setup` for other controls needed to reproduce the rendering. For example, both captures may declare `/appointments`, `invalid code submitted`, `320 × 700 CSS px at 100%`, and `Chrome, light mode, Turkish, same fixture code and scroll position`.
 

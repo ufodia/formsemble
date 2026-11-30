@@ -173,7 +173,7 @@ class ReviewChecker:
 
     def check(self, value, location, seen):
         required = {"id", "status", "method", "expected", "observed", "reason", "evidence"}
-        if not self.fields(value, location, required):
+        if not self.fields(value, location, required, {"interaction"}):
             return
         identifier = self.identifier(value.get("id"), location + ".id", seen)
         status = self.choice(value.get("status"), location + ".status", STATUSES)
@@ -182,6 +182,13 @@ class ReviewChecker:
         observed = self.string(value.get("observed"), location + ".observed")
         reason = self.string(value.get("reason"), location + ".reason")
         evidence, has_image = self.evidence(value.get("evidence"), location + ".evidence")
+        has_interaction = "interaction" in value
+        if has_interaction:
+            interaction = value["interaction"]
+            trace_location = location + ".interaction"
+            if self.fields(interaction, trace_location, {"initial_state", "action"}):
+                self.string(interaction.get("initial_state"), trace_location + ".initial_state", True)
+                self.string(interaction.get("action"), trace_location + ".action", True)
         if status in {"pass", "fail"}:
             if not observed.strip() or not evidence:
                 self.error(location, "pass/fail requires an observation and evidence")
@@ -196,6 +203,11 @@ class ReviewChecker:
                 self.error(location, "simulation cannot establish a pass")
             if identifier == "task" and method not in {"runtime", "human"}:
                 self.error(location, "task pass requires runtime or human observation")
+            if has_interaction:
+                if identifier != "task" and method not in {"runtime", "human"}:
+                    self.error(location, "interaction pass requires runtime or human observation")
+                if not any(isinstance(entry, dict) and entry.get("kind") in ("log", "notes") for entry in evidence):
+                    self.error(location + ".evidence", "interaction pass requires a log or observation notes")
             if identifier == "visual":
                 if method not in {"visual", "human"} or not has_image:
                     self.error(location, "visual pass requires visual/human review and image evidence")

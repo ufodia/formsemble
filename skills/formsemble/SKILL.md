@@ -64,7 +64,7 @@ For new visual direction or meaningful aesthetic change, read [art direction](re
 
 For Studio work without an established direction, compare two materially different hypotheses using the same representative screen and realistic content. If creating both complete variants would waste effort, use compact sketches or rationale and implement the recommended direction. A palette swap is not a separate concept. Do not demand a user choice unless the alternatives represent an unresolved consequential preference.
 
-Choose a product-specific visual signature and a coherent grammar. Reuse sound existing tokens and components. Explain the strongest decisions through the task and audience. Do not universalize taste rules or add decorative complexity to justify "premium."
+Choose a product-specific visual signature and a coherent grammar. For a substantial new direction, record the [fact and design decisions behind it](references/art-direction.md#carry-the-idea-into-the-task). Verify it in the opening view and in a representative task or secondary state. Reuse sound tokens and components. Explain the strongest decisions through the task and audience.
 
 For an explicit design-system deliverable, inventory existing primitives and consumers; define semantic token roles and the required component variants, states, usage guidance, and responsive behavior. Include the migration or adoption boundary and representative examples. Do not create a full library when the request is only to refine one screen.
 
@@ -83,7 +83,7 @@ Read [review and evidence](references/review.md) for Flow and Studio work. Use t
 1. Inspect rendered output at the relevant sizes and states using available visual tools. Source code and a successful build do not establish appearance.
 2. Exercise the primary action and its important recovery path when implementation is in scope. A screenshot does not establish functionality.
 3. Check relevant accessibility and content resilience, including keyboard/focus when applicable, contrast, names/labels, long text, and narrow layouts. Describe the checks performed; do not imply a full compliance audit.
-4. For substantial changes with a fresh reviewer and image inspection available, run an **unprimed screen reading**: give the reviewer only the rendered artifact and minimal situation, withhold the product explanation, and ask what the interface enables and what happens next. Then compare with the contract. Treat discrepancies as diagnostic hypotheses to investigate, not findings from real users. Otherwise label the check as self-review or unavailable.
+4. For substantial changes with a fresh reviewer and image inspection available, run an **unprimed screen reading**. Give the reviewer the rendered evidence and minimal situation. Ask what the interface enables and what happens next before sharing the design explanation. Include a meaningful state beyond the opening view when the concept depends on it. Compare with the contract and investigate discrepancies. Otherwise label the check as self-review or unavailable.
 5. Record the location and state, observation, user consequence, supporting evidence, severity, smallest repair, and recheck condition. For material visual repairs, compare the same affected state before and after when you can capture both. Fix blockers and major issues within scope and inspect the changed result again.
 
 Keep separate statuses for intent, task completion, visual craft, accessibility checks, responsiveness/content fit, and behavior preservation: **pass**, **fail**, **not tested**, or **not applicable with a reason**. "Tool unavailable" means not tested. Do not average failures into a favorable overall score.
@@ -107,6 +107,7 @@ Deliver the requested artifact or implementation and explain:
 - What changed and how it supports the product's main task.
 - The few design decisions that matter and their practical tradeoffs.
 - What was actually verified, against which artifact, and what remains unverified.
+- Any temporary content that still needs a real source or replacement before public use.
 - Any unresolved material issue and the next concrete action it requires.
 
 Link the actual preview, files, or changed project as the host permits. Keep the response proportional. Do not attach fictional agency conversations, ceremonial role reports, unsupported conversion claims, or a self-awarded quality score.
