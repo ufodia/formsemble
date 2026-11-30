@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>North Fork · Read the watershed</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="motion.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header frame">
+    <a class="wordmark" href="#content">North Fork <span>Field Lab</span></a>
+    <nav aria-label="Main navigation"><a href="#details">Field guide</a></nav>
+  </header>
+  <main id="content" tabindex="-1">
+    <section class="hero frame" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="overline">A field guide to water and terrain</p>
+        <h1 id="hero-title">Read the watershed.</h1>
+        <p class="lede">Start at the ridge and cross the contour lines toward the blue creek. The closer the lines, the steeper the descent.</p>
+        <a class="button" href="#details">Read the field guide <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="terrain" data-webgl-state="fallback" data-motion-state="static">
+        <div class="terrain-art">
+          <canvas class="terrain-canvas" aria-hidden="true"></canvas>
+          <span class="terrain-mark" aria-hidden="true">N ↑</span>
+        </div>
+        <figcaption tabindex="-1">
+          <span><strong>North Fork basin</strong><small>Illustrative contour study</small></span>
+          <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" hidden>Pause motion</button>
+        </figcaption>
+      </figure>
+    </section>
+    <section class="guide frame" id="details" tabindex="-1" data-reveal aria-labelledby="guide-title">
+      <div>
+        <p class="overline">Field guide</p>
+        <h2 id="guide-title">Find the route to the creek.</h2>
+      </div>
+      <div class="guide-steps">
+        <details open>
+          <summary>Spot the ridge</summary>
+          <p>Closed contour loops mark high ground. Closely packed lines mean a steeper slope.</p>
+        </details>
+        <details>
+          <summary>Follow the drainage</summary>
+          <p>Look for valleys between the slopes. Water runs downslope and joins smaller channels along the way.</p>
+          <p><a href="image.html">View the drainage map</a></p>
+        </details>
+        <details>
+          <summary>Find the outlet</summary>
+          <p>At the basin’s lowest point, the joined channels empty into the creek.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

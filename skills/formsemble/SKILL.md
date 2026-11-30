@@ -1,7 +1,7 @@
 ---
 name: formsemble
 license: MIT
-description: Understand, design, implement, and review digital-product interfaces by tracing user intent through real behavior to rendered evidence. Use for interface work from focused fixes to complete flows or design systems. Do not use for unrelated backend work or standalone illustration generation.
+description: Understand, design, implement, and review digital-product interfaces using rendered evidence. Use for focused UI fixes, complete flows, design systems, WebGL and motion work, or website audits with browser performance and scoring. Do not use for unrelated backend work or standalone illustration generation.
 ---
 
 # Formsemble
@@ -74,6 +74,8 @@ For implementation, read [building the interface](references/implementation.md).
 
 Implement real controls, navigation, and feedback using the existing stack and contracts. Keep prototype-only behavior explicit. Use actual assets when available; use image tools for requested imagery when appropriate, never as proof of a working UI. Avoid changing architecture, dependencies, or deployment settings merely to make styling easier.
 
+For an expressive web surface that benefits from motion, use [the WebGL and motion starter](references/web-motion.md). It includes runnable source for a procedural scene, entrance and reveal, and interaction feedback. Preserve content and controls in the static and reduced-motion states. Use only the parts that serve the interface.
+
 Resolve material findings in the representative slice, then extend the agreed grammar across the requested scope. If a necessary check is unavailable, record the gap and continue useful authorized work without treating the slice as verified. Recheck shared components in their affected contexts. Do not stop at the slice when the user asked for the whole flow or product.
 
 ## 6. Inspect, challenge, and repair
@@ -87,6 +89,8 @@ Read [review and evidence](references/review.md) for Flow and Studio work. Use t
 5. Record the location and state, observation, user consequence, supporting evidence, severity, smallest repair, and recheck condition. For material visual repairs, compare the same affected state before and after when you can capture both. Fix blockers and major issues within scope and inspect the changed result again.
 
 Keep separate statuses for intent, task completion, visual craft, accessibility checks, responsiveness/content fit, and behavior preservation: **pass**, **fail**, **not tested**, or **not applicable with a reason**. "Tool unavailable" means not tested. Do not average failures into a favorable overall score.
+
+For a requested website performance audit or score, follow [browser measurement and site scoring](references/browser-audit.md). Report the measured lab score and any evidence-based reviewer rating separately from these completion checks. Keep the raw measurements and the input conditions.
 
 Keep discretionary polish proportional to the requested outcome and any agreed limit. Finish repairable material defects within scope. If a repair is blocked, complete independent work and identify the remaining limitation.
 

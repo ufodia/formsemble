@@ -1,5 +1,13 @@
 # Validation scope
 
+## Web motion and site audit verification, 2026-11-30
+
+Windows Chrome 158 exercised both local starter routes at 320 and 1440 CSS pixels. On the normal-motion runs, successive canvas captures changed, keyboard pause held the image steady, and resume restarted the loop. The guide destination and native disclosure remained keyboard reachable. Reduced motion and disabled WebGL preserved the image-plane illustration; the page also rendered with JavaScript disabled. The WebGL interaction checks used Chrome's software renderer.
+
+The audit CLI collected three fresh repeats per profile for the procedural route. The mobile preset used a 390 × 844 viewport, 4× CPU slowdown, and Slow 4G emulation. The report retained paint and shift values, motion callback cadence, and verified PNG hashes. A 404 produced an incomplete report with no score. A separate loopback fixture exercised layout shifts, blocking after first contentful paint, and a navigation change during capture.
+
+An independent first-viewport review of the initial starter exercised the weighted site score with observations from actual images. It identified a duplicate map marker and copy inconsistent with the illustration. The score described that initial review. The lab measurements and the review estimate serve different questions. Physical phone performance and screen-reader speech are outside these checks.
+
 ## Replayable interaction smoke check
 
 In a synthetic appointment form at 390 × 740 CSS px in local Chrome 158 on Windows, the retry control initially left the error unchanged. The checker still accepted the older screenshot-only report format. Adding an `interaction` declaration required a runtime log or notes for a passed check.

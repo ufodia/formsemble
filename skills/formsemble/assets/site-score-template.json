@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "surface": "",
+  "reviewer": "self",
+  "ratings": {
+    "design": null,
+    "usability": null,
+    "creativity": null,
+    "content": null
+  },
+  "technical": {
+    "semantics_seo": null,
+    "animations_transitions": null,
+    "accessibility": null,
+    "web_performance": null,
+    "responsive_design": null,
+    "markup_metadata": null
+  }
+}

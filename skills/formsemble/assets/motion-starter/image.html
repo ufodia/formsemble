@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>North Fork · Follow the drainage</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="motion.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header frame">
+    <a class="wordmark" href="index.html">North Fork <span>Field Lab</span></a>
+    <nav aria-label="Main navigation"><a href="index.html#details">Field guide</a></nav>
+  </header>
+  <main id="content" tabindex="-1">
+    <section class="hero frame" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="overline">The valley between the ridges</p>
+        <h1 id="hero-title">Follow the drainage.</h1>
+        <p class="lede">Find the blue creek between the ridges. Use the contour spacing to see where the slopes ease into the valley.</p>
+        <a class="button" href="index.html#details">Read the field guide <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="terrain" data-webgl-state="fallback" data-motion-state="static">
+        <div class="terrain-art">
+          <img class="terrain-image" src="contours.jpg" width="600" height="500" alt="Pale contour lines form three hills around a winding blue creek." data-plane-image>
+          <canvas class="terrain-canvas" aria-hidden="true"></canvas>
+          <span class="terrain-mark" aria-hidden="true">N ↑</span>
+        </div>
+        <figcaption tabindex="-1">
+          <span><strong>North Fork drainage</strong><small>Illustrative contour study</small></span>
+          <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" hidden>Pause motion</button>
+        </figcaption>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>

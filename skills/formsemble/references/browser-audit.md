@@ -1,0 +1,49 @@
+# Browser measurement and site scoring
+
+Use this workflow for performance, animated web experiences, and requested design scorecards. Choose the actual deployed surface or a locally served production build. For a site with several distinct page types, audit an explicit representative URL for each type and describe any exclusions. Include meaningful error, focus, hover, reduced-motion, and narrow-screen states in the rendered body of evidence when they affect the review.
+
+## Measure the site in a browser
+
+Run [browser_audit.py](../scripts/browser_audit.py) from the skill folder, or use its full installed path. It uses Python Playwright and local Chromium or Chrome. Install Playwright in the project’s normal Python environment only if authorized. If the project uses `uv` or another environment manager, select the environment that can import Playwright. The help command works without it.
+
+```sh
+python3 scripts/browser_audit.py http://127.0.0.1:8765/ --channel chrome --profile both --runs 3 --output audit.json
+```
+
+Add `--screenshots captures` for local screenshot evidence. For a visible motion region, add `--motion-target '[data-webgl-state]'`. Choose the corresponding selector when measuring another project. For a separate reduced-motion run add `--reduced-motion reduce` and use different output paths. Match browser version, viewport, motion preference, capture window, throttle, and build type before comparing results. Changing one variable at a time makes a regression reproducible.
+
+For an emulated mobile stress run add `--mobile-cpu-rate 4 --mobile-network slow-4g`. The network preset adds 150 ms latency and caps download at 1,600 kbps and upload at 750 kbps. Each limit is recorded in the JSON. The default uses no CPU or network throttling. Emulation does not represent a physical phone or network sample.
+
+The report includes navigation outcomes, browser errors, repeats and medians by profile, and a weighted 0–100 **Formsemble lab score** with its thresholds in the JSON. Read the individual values and missing evidence alongside the score.
+
+Exit 0 means all requested measurements and captures were collected. Exit 1 retains an incomplete report. Exit 2 signals invalid input, setup failure, or a write failure. Score levels are measurements of the declared lab conditions. Review errors and per-profile timings before using the score to support a release decision.
+
+| Observation | Interpretation |
+|---|---|
+| Lab LCP and CLS | Observe the largest paint candidate and the largest qualifying layout-shift session during the capture window |
+| Post-FCP blocking | Sum the portions of long tasks exceeding 50 ms from first contentful paint through the declared stop time |
+| Motion frame cadence | Sample `requestAnimationFrame` when the selected region is visible. Treat the result as callback cadence in that environment |
+| Failed navigation or absent required measurements | Keep the errors and leave the profile score unavailable |
+
+Compare against a previous matched run or a stated product budget. Browser lab runs use local profiles and a bounded observation window. For real-user Core Web Vitals use field data, including INP and percentile coverage. For reproducible motion evidence also replay the actual scroll, toggle, or interaction and use the [review's interaction record](review.md#replay-important-interactions). See [Google’s Web Vitals guide](https://web.dev/articles/vitals) and [blocking time definition](https://web.dev/articles/tbt).
+
+## Produce a review estimate
+
+When a rating is requested, give a fresh reviewer rendered captures, a minimal visitor task, and the measurements. Hold back implementation rationale, prior scores, and the builder’s verdict until the first reading. A builder rating their own work records `self`. When an area lacks evidence, leave it unrated.
+
+| Dimension | Weight | Evidence to inspect |
+|---|---:|---|
+| Design | 40% | Hierarchy, typography, composition, color, and consistency across visible states |
+| Usability | 30% | Task completion, ease of orientation, mobile and keyboard use, feedback, and observed performance |
+| Creativity | 20% | A distinctive idea expressed through composition and behavior that fits this specific audience |
+| Content | 10% | Relevant, specific, credible copy and media that support the visitor’s decision |
+
+Use 1–10 for each rated dimension. Scores 1–3 indicate serious defects, 4–6 indicate usable work with important gaps or an interchangeable solution, 7–8 indicate a coherent and well-executed result, and 9–10 require unusually strong evidence across the reviewed states. Include what kept the score from being higher. Keep the six optional technical observations separate. Cite rendered captures or runtime evidence for those where available. Use URL, source, or accessibility tool evidence where the claim needs it, such as canonical metadata or semantics.
+
+Copy [the rating template](../assets/site-score-template.json) and set `surface` to the URL and version. Replace each supported `null` with an object containing a numeric `rating`, a `reason`, and an `evidence` list identifying specific observations, captures, or logs. The scorer checks the record and calculates the weighted estimate. It does not inspect images or verify evidence bytes. Use the [review checker](review.md#use-the-optional-checker) when file-backed evidence needs verification.
+
+```sh
+python3 scripts/score_review.py rating.json
+```
+
+Exit 0 indicates an aggregate was computed. Exit 1 indicates incomplete ratings, with a null total. Exit 2 indicates an invalid input or read failure. Label the result as a Formsemble estimate and name the reviewer basis. The published [Awwwards weights](https://www.awwwards.com/about-evaluation/) and the upstream [Jury rubric](https://github.com/juliobsz/skills/blob/65131d38dc5206b7cac77464fe98b40137d1a5fc/jury/references/quality-bar.md) informed this workflow. Formsemble is independent of both. Keep unresolved task, accessibility, and performance findings visible and prioritize fixes by their effect on users. An aggregate has no approval or award status.
