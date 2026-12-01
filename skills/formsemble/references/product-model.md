@@ -48,6 +48,16 @@ For each relevant screen, ask:
 
 Walk the model through one main scenario and at least one relevant edge case for a Flow or Studio request. Choose edge cases from evidence: no results, denied location, expired session, long labels, duplicate submission, an interrupted task, or a permission boundary. Do not build every imaginable state regardless of scope.
 
+## Decide when background work interrupts review
+
+Use this when background work asks someone to make a decision. Put routine items in a queue that opens the current work record. Show who can act, what decision is pending, and when it stops being useful. Show the outcome when someone has already acted.
+
+Interrupt the reviewer when waiting for their next normal review would cause a concrete consequence and the reviewer can still change that outcome. State the consequence, the decision needed, and where to inspect the supporting detail. Keep a queue entry and its notice tied to one item. Use the audience's current permissions when rendering previews and links. Triage can organize several items without authorizing the actions they request.
+
+For example, at 10:00 a scheduled publishing tool flags two identical asset checks for a reviewer whose next queue review is at noon. The 11:00 release needs a replacement asset sooner, so the reviewer gets one immediate notice. The 15:00 release remains in their queue with no immediate notice. Reopen the first item after another authorized reviewer replaces its asset. The original notice should open the updated result and the completed decision should offer no repeat action.
+
+[Pinned async review reference](https://github.com/magnus919/agent-skills/blob/04d145f2223bd0c5bcc815bc76c5e40e66506669/product-design-and-ux/references/async-agent-review.md)
+
 ## Resolve uncertainty without stalling
 
 First inspect available material. If a missing answer changes the primary journey, audience, permissions, or a costly external action, ask one focused question and continue unaffected work. Otherwise state a reversible assumption and proceed. Group essential questions; do not turn discovery into a long intake form.

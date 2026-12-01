@@ -81,6 +81,8 @@ Start from the implicated route and state on the running build. Check that the i
 
 Exercise the action with the intended input method. Record the starting state, input or gesture, and resulting state. Where users wait or can act during a transition, inspect pending feedback and what happens on interruption or repeat input. For a failed submission or opened dialog, follow the relevant recovery or exit and confirm the resulting state, including retained data or restored focus when applicable. Capture the few phases that distinguish success from failure.
 
+For a [background review flow](product-model.md#decide-when-background-work-interrupts-review), replay matched actionable items on either side of the next review time. Check the queue entry and immediate notice count, then reopen a resolved item to verify its current state. Route test notifications to a local sink or designated test recipient when testing delivery is authorized.
+
 When motion affects feedback, visibility, or availability of a control, replay that interaction with normal and reduced motion. Record which preference was active and whether the task and state change completed under each setting. A still can show the state at capture time. Keep timing, focus, or input claims in runtime notes or a test log.
 
 For an independent first reading, give a fresh reviewer the rendered evidence and the user situation needed to interpret it. Ask what action looks possible, what changed, and which evidence supports the answer. Hold the intended interpretation and prior verdict until after the first reading. Label a review by the builder as self-review.
