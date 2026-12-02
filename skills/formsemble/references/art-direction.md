@@ -38,6 +38,8 @@ For a consequential new direction, compare two hypotheses using the same represe
 
 These are examples, not mandatory categories. Describe a benefit, a tradeoff, and suitability for each. Recommend one; proceed with a reversible slice unless the user's unresolved preference truly determines the direction. Respect an already selected direction without reopening the same decision every session.
 
+When a close, consequential choice still depends on an independent reviewer after the task checks, use [the matched comparison](studio-roles.md#compare-close-design-directions).
+
 ## Define a small visual grammar
 
 Specify the choices that materially create coherence:

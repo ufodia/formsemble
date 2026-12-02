@@ -50,6 +50,16 @@ After receiving the independent reading, compare it with the screen commitments.
 
 Do not use a single screenshot-reading response as a universal approval gate. Weigh it against the task, platform conventions, and other evidence.
 
+## Compare close design directions
+
+Use this when two plausible directions remain close after checking the product's requirements. Keep the task, criteria, representative content, and relevant viewport and interaction states fixed. Show both artifacts under stable neutral labels and hold back authorship, the preferred direction, and earlier judgments. Ask for evidence and tradeoffs by criterion, with room to leave the choice open.
+
+If the decision still depends on that judgment, repeat the comparison once in a fresh review with the order reversed. Use the same reviewer configuration when available and record differences that could affect the result. Track preferences by artifact label. If the preferred artifact changes, record both results and leave that comparative recommendation unresolved. Test the deciding user task or take a reversible next step with its tradeoff explicit. Agreement at both orders is supporting evidence within the tested setup.
+
+For example, two repair estimate layouts support the same workflow. One puts the diagnosis first and the other puts the approval controls first. If a reviewer picks the first layout they see in each presentation, the two results provide no stable preference. A suitable next check is whether a customer can explain the repair and locate the approval control using the same narrow screen and evidence state.
+
+[Pinned blind comparison reference](https://github.com/magnus919/agent-skills/blob/88e8841c278b24a3070773c76ea4d591b5e034ed/agent-council/references/blind-proposal-comparison.md)
+
 ## Resolve disagreements explicitly
 
 Use this priority order within the user's instructions and project constraints:
