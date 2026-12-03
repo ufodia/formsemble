@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><strong>MIT</strong></a>
-  &nbsp;·&nbsp; v1.3.2
+  &nbsp;·&nbsp; v1.3.3
   &nbsp;·&nbsp; Codex and Claude Code formats
   &nbsp;·&nbsp; Python is optional for the design workflow
 </p>

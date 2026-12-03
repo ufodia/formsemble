@@ -40,6 +40,16 @@ For web layouts, inspect actual viewport behavior and content reflow. For native
 
 When animation changes meaning or control availability, verify its timing and interruption. Respect reduced-motion preferences where relevant. Do not make essential content depend on motion, hovering, or a gesture without an appropriate alternative.
 
+## Preserve edits to generated drafts
+
+When a product lets people revise a generated artifact, show which draft they are editing and whether their changes are saved. Keep the relevant source visible when a claim needs verification. Preserve saved edits when the person leaves and returns. Offer a way to revise or undo a targeted change without discarding unrelated edits. If regeneration is available, make its effect on the user's edits clear before replacing a saved revision.
+
+When the workflow requires review or approval, bind that decision to the revision the person inspected. Show any newer revision and its pending decision. If the workflow records edit reasons, distinguish a correction backed by evidence, a preference, and a change to the request. Leave a reason unknown when evidence is missing.
+
+For example, in a generated repair estimate, correct an unsupported completion date and separately rephrase a heading. Leave and reopen the draft. Both edits should survive. Undo the heading change and verify that the corrected date remains. If a new revision was saved after the estimate was approved, reopen the old approval and verify it identifies the earlier revision and shows the current revision's actual decision status.
+
+[Pinned editable draft reference](https://github.com/magnus919/agent-skills/blob/62effe6a354a41eb9352905dce21b592ac7e037d/product-design-and-ux/references/ai-interaction-and-uncertainty.md#worked-example-editing-a-reviewable-draft)
+
 ## Use assets deliberately
 
 Use supplied or authorized product assets and check their fit. Prefer real typography and controls over rasterized UI text. Use image-generation or retrieval tools for appropriate artwork when available and authorized by the task; they do not generate evidence of a running interface.

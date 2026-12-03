@@ -83,6 +83,8 @@ Exercise the action with the intended input method. Record the starting state, i
 
 For a [background review flow](product-model.md#decide-when-background-work-interrupts-review), replay matched actionable items on either side of the next review time. Check the queue entry and immediate notice count, then reopen a resolved item to verify its current state. Route test notifications to a local sink or designated test recipient when testing delivery is authorized.
 
+For an [editable generated draft](implementation.md#preserve-edits-to-generated-drafts), replay a targeted edit, exit and resume, and undo or revision-specific approval when those controls are in scope. Check the saved revision and resulting content alongside the visible state.
+
 When motion affects feedback, visibility, or availability of a control, replay that interaction with normal and reduced motion. Record which preference was active and whether the task and state change completed under each setting. A still can show the state at capture time. Keep timing, focus, or input claims in runtime notes or a test log.
 
 For an independent first reading, give a fresh reviewer the rendered evidence and the user situation needed to interpret it. Ask what action looks possible, what changed, and which evidence supports the answer. Hold the intended interpretation and prior verdict until after the first reading. Label a review by the builder as self-review.
