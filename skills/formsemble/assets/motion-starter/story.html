@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>North Fork · From ridge to outlet</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="motion.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header frame">
+    <a class="wordmark" href="index.html">North Fork <span>Field Lab</span></a>
+    <nav aria-label="Main navigation"><a href="index.html#details">Field guide</a><a href="story.html" aria-current="page">Watershed study</a></nav>
+  </header>
+  <main id="content" tabindex="-1">
+    <header class="story-intro frame">
+      <p class="overline">Watershed study</p>
+      <h1>From ridge to outlet.</h1>
+      <p class="lede">Rain falling at the top of the basin follows the valleys down to the creek. See what changes as the water descends.</p>
+      <a class="button" href="#chapters">Read the chapters <span aria-hidden="true">↓</span></a>
+    </header>
+    <section class="story-grid frame" id="chapters" tabindex="-1" data-scroll-story aria-label="Watershed chapters">
+      <figure class="terrain story-figure" data-webgl-state="fallback" data-motion-state="static">
+        <div class="terrain-art">
+          <canvas class="terrain-canvas" aria-hidden="true"></canvas>
+          <span class="terrain-mark" aria-hidden="true">N ↑</span>
+        </div>
+        <div class="story-progress" aria-hidden="true"></div>
+        <figcaption tabindex="-1">
+          <span><strong>North Fork basin</strong><small>Contour study</small></span>
+          <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" hidden>Pause motion</button>
+        </figcaption>
+      </figure>
+      <div class="story-chapters">
+        <article class="story-chapter" id="ridge" tabindex="-1" aria-labelledby="ridge-title">
+          <h2 id="ridge-title">The ridge</h2>
+          <p>Rain can land a step apart and flow to different valleys. The ridge divides those paths.</p>
+          <a href="#valley">Next chapter · The valley</a>
+        </article>
+        <article class="story-chapter" id="valley" tabindex="-1" aria-labelledby="valley-title">
+          <h2 id="valley-title">The valley</h2>
+          <p>Water runs downslope into narrow channels. Where those channels meet, they form a wider stream.</p>
+          <a href="#outlet">Next chapter · The outlet</a>
+        </article>
+        <article class="story-chapter" id="outlet" tabindex="-1" aria-labelledby="outlet-title">
+          <h2 id="outlet-title">The outlet</h2>
+          <p>At the lowest point, the basin’s channels drain into the creek. The outlet is where the water leaves this watershed.</p>
+          <a href="image.html">View the drainage map</a>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

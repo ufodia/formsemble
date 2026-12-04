@@ -41,6 +41,39 @@ class BrowserLabScoreTests(unittest.TestCase):
         self.assertEqual(report["final_urls"], [first["final_url"], second["final_url"]])
         self.assertIsNone(report["lab_score"])
 
+    def test_scorecard_retains_partial_and_diagnostic_measurements(self):
+        url = "https://example.org/work"
+        first = {
+            **sample(), "run": 1, "final_url": url, "errors": [], "page_errors": [],
+            "motion": {"fps": 49, "p95_frame_ms": 24},
+            "screenshot": {"path": "output/captures/formsemble-desktop-01.png", "sha256": "image hash"},
+        }
+        second = {
+            **sample(lcp=None), "run": 2, "final_url": url, "errors": [], "page_errors": [],
+        }
+        profile = {
+            **audit.summarize([first, second], include_ranges=True),
+            "viewport": audit.PROFILES["desktop"], "cpu_rate": 1, "network": {"preset": "unshaped"},
+            "samples": [first, second],
+        }
+        report = {
+            "url": url, "generated_at": "test fixture", "browser": {}, "score_model": audit.SCORE_MODEL,
+            "settings": {"motion_target": "#scene", "reduced_motion": "no-preference"},
+            "profiles": {"desktop": profile},
+        }
+        card = audit.scorecard(report, "raw report hash", 1)
+        self.assertEqual(card["collection_status"], "incomplete")
+        self.assertIsNone(card["review_estimate"])
+        self.assertIsNone(card["field_data"])
+        capture = card["profiles"]["desktop"]
+        self.assertIsNone(capture["lab_score"])
+        self.assertEqual(capture["metrics"]["lcp_ms"]["band"], "unavailable")
+        self.assertEqual(capture["metrics"]["lcp_ms"]["observed_runs"], 1)
+        self.assertEqual(capture["metrics"]["fcp_ms"]["range"], [100, 100])
+        self.assertEqual(capture["metrics"]["motion_fps"]["median"], 49)
+        self.assertEqual(capture["runs"][0]["screenshot"]["path"], "captures/formsemble-desktop-01.png")
+        self.assertIsNone(capture["runs"][1]["screenshot"])
+
 
 if __name__ == "__main__":
     unittest.main()

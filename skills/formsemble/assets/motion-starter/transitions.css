@@ -1,0 +1,8 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  .map-preview-art, .map-destination { view-transition-name: drainage-map; }
+  ::view-transition-group(drainage-map) { animation-duration: 400ms; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 210ms; }
+  ::view-transition { pointer-events: none; }
+}

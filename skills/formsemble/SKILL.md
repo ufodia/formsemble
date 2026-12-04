@@ -74,7 +74,7 @@ For implementation, read [building the interface](references/implementation.md).
 
 Implement real controls, navigation, and feedback using the existing stack and contracts. Keep prototype-only behavior explicit. Use actual assets when available; use image tools for requested imagery when appropriate, never as proof of a working UI. Avoid changing architecture, dependencies, or deployment settings merely to make styling easier.
 
-For an expressive web surface that benefits from motion, use [the WebGL and motion starter](references/web-motion.md). It includes runnable source for a procedural scene, entrance and reveal, and interaction feedback. Preserve content and controls in the static and reduced-motion states. Use only the parts that serve the interface.
+For an expressive web surface that benefits from motion, pick a runnable recipe from [the WebGL and motion starter](references/web-motion.md). It covers procedural and image WebGL, entrance and interaction feedback, scroll chapters, and shared-element navigation. Start with the project's key interaction and preserve ordinary navigation, content, and controls in the static and reduced-motion paths.
 
 Resolve material findings in the representative slice, then extend the agreed grammar across the requested scope. If a necessary check is unavailable, record the gap and continue useful authorized work without treating the slice as verified. Recheck shared components in their affected contexts. Do not stop at the slice when the user asked for the whole flow or product.
 
@@ -90,7 +90,7 @@ Read [review and evidence](references/review.md) for Flow and Studio work. Use t
 
 Keep separate statuses for intent, task completion, visual craft, accessibility checks, responsiveness/content fit, and behavior preservation: **pass**, **fail**, **not tested**, or **not applicable with a reason**. "Tool unavailable" means not tested. Do not average failures into a favorable overall score.
 
-For a requested website performance audit or score, follow [browser measurement and site scoring](references/browser-audit.md). Report the measured lab score and any evidence-based reviewer rating separately from these completion checks. Keep the raw measurements and the input conditions.
+For a requested website performance audit or score, use the automated scorecard in [browser measurement and site scoring](references/browser-audit.md) when local browser tools are available. Inspect the rendered evidence before rating. Report the measured lab score and any evidence-based reviewer rating separately from these completion checks. Keep the raw measurements and the input conditions.
 
 Keep discretionary polish proportional to the requested outcome and any agreed limit. Finish repairable material defects within scope. If a repair is blocked, complete independent work and identify the remaining limitation.
 

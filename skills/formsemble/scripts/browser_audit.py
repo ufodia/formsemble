@@ -23,6 +23,8 @@ SCORED_METRICS = {
     "blocking_ms": {"weight": 25, "good": 200, "poor": 600},
 }
 METRICS = ("lcp_ms", "cls", "blocking_ms", "fcp_ms")
+AUDIT_REPORT_NAME = "browser-audit.json"
+SCORECARD_NAME = "scorecard.json"
 SCORE_MODEL = {
     "id": "formsemble-browser-lab-v1",
     "metrics": SCORED_METRICS,
@@ -95,6 +97,18 @@ COLLECTOR = """
     };
   }
 
+  function pageEvidence() {
+    const root = document.documentElement;
+    return {
+      title: document.title.slice(0, 300),
+      document_language: root.lang.slice(0, 80) || null,
+      main_landmarks: document.querySelectorAll('main, [role="main"]').length,
+      primary_headings: document.querySelectorAll('h1, [role="heading"][aria-level="1"]').length,
+      horizontal_overflow_px: Math.max(0, root.scrollWidth - root.clientWidth),
+      reduced_motion: matchMedia('(prefers-reduced-motion: reduce)').matches
+    };
+  }
+
   function sampleMotion({selector, duration}) {
     if (motionResult !== undefined) return motionResult;
     if (document.visibilityState !== 'visible') return {status: 'not_visible'};
@@ -141,7 +155,7 @@ COLLECTOR = """
   }
 
   Object.defineProperty(self, '__formsembleBrowserAuditV1', {
-    value: Object.freeze({snapshot, sampleMotion})
+    value: Object.freeze({snapshot, pageEvidence, sampleMotion})
   });
 })()
 """
@@ -170,11 +184,13 @@ def page_url(value):
     raise argparse.ArgumentTypeError("provide a complete HTTP(S) page URL without credentials")
 
 
-def args_for_run():
+def args_for_run(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url", type=page_url, help="authorized public or local HTTP(S) page")
     parser.add_argument("--output", type=Path, help="JSON path (standard output by default)")
     parser.add_argument("--screenshots", type=Path, help="directory for viewport PNG captures")
+    parser.add_argument("--scorecard", type=Path, metavar="NEW_DIRECTORY",
+                        help="write raw browser data, screenshots, and a lab scorecard into a new directory")
     parser.add_argument("--channel", choices=("chrome", "msedge", "chromium"), default="chromium")
     parser.add_argument("--profile", choices=("desktop", "mobile", "both"), default="both")
     parser.add_argument("--runs", type=ranged_number(1, 5), default=3, help="fresh contexts per profile")
@@ -190,10 +206,13 @@ def args_for_run():
     parser.add_argument("--motion-target", help="CSS selector for one visible element on the page")
     parser.add_argument("--motion-ms", type=ranged_number(250, 3000), default=1000,
                         help="duration of the optional requestAnimationFrame sample")
-    return parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.scorecard and (args.output or args.screenshots):
+        parser.error("--scorecard already writes the report and screenshots")
+    return args
 
 
-def summarize(samples):
+def summarize(samples, *, include_ranges=False):
     values = {name: [] for name in (*METRICS, "motion_fps", "motion_p95_frame_ms")}
     final_urls = []
     for sample in samples:
@@ -224,8 +243,14 @@ def summarize(samples):
     score = None
     if all(component is not None for component in components.values()):
         score = round(sum(components[name] * SCORED_METRICS[name]["weight"] for name in components) / 100)
-    return {"medians": medians, "sample_counts": counts, "final_urls": final_urls,
-            "lab_score": score, "score_components": components}
+    summary = {"medians": medians, "sample_counts": counts, "final_urls": final_urls,
+               "lab_score": score, "score_components": components}
+    if include_ranges:
+        summary["ranges"] = {
+            name: [round(min(collected), 5), round(max(collected), 5)] if collected else None
+            for name, collected in values.items()
+        }
+    return summary
 
 
 def collect_metric_result(page, args):
@@ -266,19 +291,33 @@ def mobile_emulation(context, page, args):
         }]})
 
 
-def record_sample(browser, browser_error, args, profile, index):
+def navigation_changed(sample, page, later_documents):
+    if not later_documents and urldefrag(page.url).url == urldefrag(sample["final_url"]).url:
+        return False
+    sample["final_url"] = page.url
+    sample["http_status"] = later_documents[-1] if later_documents else None
+    sample["outcome"] = "unstable_navigation"
+    sample["errors"].append("The page navigated during the evidence collection.")
+    return True
+
+
+def record_sample(browser, browser_error, args, profile, index, *, reduced_capture=False):
     viewport = PROFILES[profile]
     emulated_viewport = {"width": viewport["width"], "height": viewport["height"]}
     sample = {"run": index, "final_url": None, "http_status": None, "outcome": "navigation_error",
               "metrics": None, "errors": [], "page_errors": []}
-    if args.motion_target:
+    measure_motion = args.motion_target and not reduced_capture
+    if measure_motion:
         sample["motion"] = None
     if args.screenshots:
         sample["screenshot"] = None
+    if args.scorecard:
+        sample["page_evidence"] = None
 
     with browser.new_context(
         viewport=emulated_viewport, device_scale_factor=viewport["device_scale_factor"],
-        is_mobile=viewport["is_mobile"], has_touch=viewport["is_mobile"], reduced_motion=args.reduced_motion,
+        is_mobile=viewport["is_mobile"], has_touch=viewport["is_mobile"],
+        reduced_motion="reduce" if reduced_capture else args.reduced_motion,
         accept_downloads=False,
     ) as context:
         context.add_init_script(COLLECTOR)
@@ -308,11 +347,7 @@ def record_sample(browser, browser_error, args, profile, index):
             sample["outcome"] = "measurement_error"
             page.wait_for_timeout(args.settle_ms)
             metrics = collect_metric_result(page, args)
-            if later_documents or urldefrag(page.url).url != urldefrag(sample["final_url"]).url:
-                sample["final_url"] = page.url
-                sample["http_status"] = later_documents[-1] if later_documents else None
-                sample["outcome"] = "unstable_navigation"
-                sample["errors"].append("The page navigated during the measurement window.")
+            if navigation_changed(sample, page, later_documents):
                 return sample
             sample["metrics"] = metrics
             sample["outcome"] = "ok"
@@ -321,10 +356,19 @@ def record_sample(browser, browser_error, args, profile, index):
             add_diagnostic(sample["errors"], error)
             return sample
 
-        if args.motion_target:
+        if measure_motion:
             sample["motion"] = optional_motion(page, args, browser_error)
+        if args.scorecard:
+            try:
+                sample["page_evidence"] = page.wait_for_function(
+                    "() => self.__formsembleBrowserAuditV1?.pageEvidence()",
+                    timeout=min(args.timeout_ms, 5000),
+                ).json_value()
+            except browser_error as error:
+                add_diagnostic(sample["errors"], error)
         if args.screenshots:
-            path = args.screenshots / f"formsemble-{profile}-{index:02}.png"
+            label = "reduced" if reduced_capture else f"{index:02}"
+            path = args.screenshots / f"formsemble-{profile}-{label}.png"
             try:
                 if path.exists():
                     raise FileExistsError(f"Screenshot already exists: {path}")
@@ -334,6 +378,7 @@ def record_sample(browser, browser_error, args, profile, index):
                 sample["screenshot"] = {"path": str(path.resolve()), "sha256": hashlib.sha256(png).hexdigest()}
             except (browser_error, OSError) as error:
                 add_diagnostic(sample["errors"], error)
+        navigation_changed(sample, page, later_documents)
         return sample
 
 
@@ -363,9 +408,94 @@ def audit(browser_driver, browser_error, args):
             report["profiles"][name] = {
                 "viewport": PROFILES[name], "cpu_rate": args.mobile_cpu_rate if name == "mobile" else 1,
                 "network": SLOW_4G if name == "mobile" and args.mobile_network == "slow-4g" else {"preset": "unshaped"},
-                "samples": samples, **summarize(samples),
+                "samples": samples, **summarize(samples, include_ranges=bool(args.scorecard)),
+            }
+        if args.scorecard and args.reduced_motion != "reduce":
+            report["reduced_motion_captures"] = {
+                name: record_sample(browser, browser_error, args, name, 1, reduced_capture=True)
+                for name in profiles
             }
     return report
+
+
+def evidence_reference(sample):
+    screenshot = sample.get("screenshot")
+    return {
+        "run": sample["run"], "outcome": sample["outcome"], "final_url": sample["final_url"],
+        "screenshot": (
+            {"path": f"captures/{Path(screenshot['path']).name}", "sha256": screenshot["sha256"]}
+            if screenshot else None
+        ),
+        "rendered_checks": sample.get("page_evidence"),
+        "diagnostics": sample["errors"],
+        "page_errors": sample["page_errors"],
+    }
+
+
+def metric_band(metric, median, component):
+    if component is None:
+        return "unavailable"
+    scale = SCORED_METRICS[metric]
+    if median <= scale["good"]:
+        return "good"
+    if median >= scale["poor"]:
+        return "poor"
+    return "needs_improvement"
+
+
+def scorecard(report, audit_hash, exit_code):
+    profiles = {}
+    for name, profile in report["profiles"].items():
+        metrics = {}
+        optional = ("motion_fps", "motion_p95_frame_ms") if report["settings"]["motion_target"] else ()
+        for metric in (*METRICS, *optional):
+            median = profile["medians"][metric]
+            metrics[metric] = {
+                "median": median, "range": profile["ranges"][metric],
+                "observed_runs": profile["sample_counts"][metric],
+            }
+            if metric in SCORED_METRICS:
+                component = profile["score_components"][metric]
+                metrics[metric].update(band=metric_band(metric, median, component), score=component)
+        reduced = report.get("reduced_motion_captures", {}).get(name)
+        if report["settings"]["reduced_motion"] == "reduce":
+            reduced = profile["samples"][0]
+        profiles[name] = {
+            "lab_score": profile["lab_score"], "metrics": metrics, "viewport": profile["viewport"],
+            "cpu_rate": profile["cpu_rate"], "network": profile["network"],
+            "final_urls": profile["final_urls"],
+            "runs": [evidence_reference(sample) for sample in profile["samples"]],
+            "reduced_motion_capture": evidence_reference(reduced) if reduced else None,
+        }
+    return {
+        "schema_version": 1, "kind": "formsemble_site_scorecard",
+        "requested_url": report["url"], "generated_at": report["generated_at"],
+        "browser": report["browser"], "settings": report["settings"], "score_model": report["score_model"],
+        "collection_status": "complete" if exit_code == 0 else "incomplete",
+        "profiles": profiles,
+        "browser_audit": {"path": AUDIT_REPORT_NAME, "sha256": audit_hash},
+        "field_data": None, "review_estimate": None,
+    }
+
+
+def collection_exit_code(report, args):
+    for profile in report["profiles"].values():
+        if profile["lab_score"] is None:
+            return 1
+        for sample in profile["samples"]:
+            if ((args.screenshots and not sample["screenshot"])
+                    or (args.motion_target and (sample["motion"] or {}).get("status") != "ok")
+                    or (args.scorecard and not sample["page_evidence"])):
+                return 1
+    for sample in report.get("reduced_motion_captures", {}).values():
+        if (sample["outcome"] != "ok" or not sample["screenshot"]
+                or not (sample["page_evidence"] or {}).get("reduced_motion")):
+            return 1
+    return 0
+
+
+def json_text(value):
+    return json.dumps(value, indent=2, allow_nan=False) + "\n"
 
 
 def main():
@@ -377,12 +507,21 @@ def main():
         return 2
 
     try:
+        if args.scorecard:
+            args.scorecard.mkdir(parents=True, exist_ok=False)
+            args.screenshots = args.scorecard / "captures"
         if args.screenshots:
             args.screenshots.mkdir(parents=True, exist_ok=True)
         with sync_playwright() as driver:
             report = audit(driver, Error, args)
-        content = json.dumps(report, indent=2, allow_nan=False) + "\n"
-        if args.output:
+        exit_code = collection_exit_code(report, args)
+        content = json_text(report)
+        if args.scorecard:
+            raw = content.encode("utf-8")
+            (args.scorecard / AUDIT_REPORT_NAME).write_bytes(raw)
+            card = scorecard(report, hashlib.sha256(raw).hexdigest(), exit_code)
+            (args.scorecard / SCORECARD_NAME).write_bytes(json_text(card).encode("utf-8"))
+        elif args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(content, encoding="utf-8")
         else:
@@ -391,14 +530,7 @@ def main():
         print(f"Browser audit could not complete: {error}", file=sys.stderr)
         return 2
 
-    for profile in report["profiles"].values():
-        if profile["lab_score"] is None:
-            return 1
-        for sample in profile["samples"]:
-            if ((args.screenshots and not sample["screenshot"])
-                    or (args.motion_target and sample["motion"]["status"] != "ok")):
-                return 1
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":

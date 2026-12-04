@@ -11,6 +11,7 @@ precision highp float;
 uniform vec2 uSize;
 uniform float uTime;
 uniform float uScroll;
+uniform float uStory;
 out vec4 color;
 
 float ridge(vec2 point, vec2 center, vec2 shape) {
@@ -40,6 +41,10 @@ void main() {
   float ripple = smoothstep(.22, .85, sin(-p.y * 40. - uTime * 2.4 - uScroll * 1.9));
   map = mix(map, vec3(.23,.69,.68), stream * .65);
   map += stream * ripple * vec3(.04,.15,.18);
+  if (uStory >= 0.) {
+    float readingBand = 1. - smoothstep(.015, .15, abs(uv.y - (1. - uStory)));
+    map = mix(map, vec3(.38,.92,.91), stream * readingBand * .9);
+  }
   map *= 1. - .36 * smoothstep(.33, .72, length(p));
   color = vec4(map, 1.);
 }`;
@@ -97,6 +102,7 @@ function createRenderer(canvas, image) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (gl.getError() !== gl.NO_ERROR) throw new Error("Texture upload failed");
     }
   } catch {
     if (texture) gl.deleteTexture(texture);
@@ -109,10 +115,11 @@ function createRenderer(canvas, image) {
   const boardSize = gl.getUniformLocation(program, "uSize");
   const phase = gl.getUniformLocation(program, "uTime");
   const scroll = gl.getUniformLocation(program, "uScroll");
+  const story = gl.getUniformLocation(program, "uStory");
   const imageAspect = image ? gl.getUniformLocation(program, "uImageAspect") : null;
   const imageSampler = image ? gl.getUniformLocation(program, "uImage") : null;
   return {
-    draw(width, height, time, scrollPosition) {
+    draw(width, height, time, scrollPosition, storyPosition) {
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
@@ -122,6 +129,7 @@ function createRenderer(canvas, image) {
       gl.uniform2f(boardSize, width, height);
       gl.uniform1f(phase, time);
       gl.uniform1f(scroll, scrollPosition);
+      if (story !== null) gl.uniform1f(story, storyPosition);
       if (texture) {
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -142,6 +150,8 @@ function mountTerrain(figure) {
   const canvas = figure.querySelector("canvas");
   const image = figure.querySelector("[data-plane-image]");
   const toggle = figure.querySelector("[data-motion-toggle]");
+  const story = figure.closest("[data-scroll-story]");
+  const chapters = story ? [...story.querySelectorAll(".story-chapter")] : [];
   const events = new AbortController();
   const { signal } = events;
   const mediaQuery = "(prefers-reduced-motion: reduce)";
@@ -151,6 +161,7 @@ function mountTerrain(figure) {
   let lastTime;
   let elapsed = 0;
   let scrollPosition = 0;
+  let chapterStops = [];
   let width = 0;
   let height = 0;
   let visible = !("IntersectionObserver" in window);
@@ -158,10 +169,12 @@ function mountTerrain(figure) {
   let suspended = false;
 
   function draw() {
-    if (!renderer || !width || !height || (image && motionPreference.matches)) return;
+    if (!renderer || !width || !height || ((image || story) && motionPreference.matches)) return;
+    if (story && (!visible || document.hidden || suspended)) return;
     // Bound both density and total raster work irrespective of the display DPR.
     const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(500000 / (width * height)));
-    renderer.draw(Math.max(1, Math.floor(width * ratio)), Math.max(1, Math.floor(height * ratio)), elapsed, scrollPosition);
+    const storyPosition = story && !motionPreference.matches ? scrollPosition : -1;
+    renderer.draw(Math.max(1, Math.floor(width * ratio)), Math.max(1, Math.floor(height * ratio)), elapsed, scrollPosition, storyPosition);
   }
 
   function loop(timestamp) {
@@ -175,8 +188,33 @@ function mountTerrain(figure) {
     frame = requestAnimationFrame(loop);
   }
 
+  function measureChapterStops() {
+    if (chapters.length < 2) return;
+    const inset = Number.parseFloat(getComputedStyle(chapters[0]).scrollMarginBlockStart) || 0;
+    const lastScroll = document.documentElement.scrollHeight - innerHeight;
+    const firstScroll = Math.max(0, Math.min(lastScroll, scrollY + story.getBoundingClientRect().top));
+    chapterStops = chapters.map(chapter => {
+      const target = scrollY + chapter.getBoundingClientRect().top - inset;
+      return Math.max(firstScroll, Math.min(lastScroll, target));
+    });
+  }
+
   function readScroll() {
-    // A passive scroll-linked accent. The page retains native scrolling.
+    if (chapterStops.length) {
+      const nextChapter = chapterStops.findIndex(stop => scrollY + .5 < stop);
+      if (nextChapter === -1) {
+        scrollPosition = 1;
+      } else if (nextChapter === 0) {
+        scrollPosition = 0;
+      } else {
+        const start = chapterStops[nextChapter - 1];
+        const end = chapterStops[nextChapter];
+        const fraction = Math.max(0, (scrollY - start) / (end - start));
+        scrollPosition = (nextChapter - 1 + fraction) / (chapterStops.length - 1);
+      }
+      figure.style.setProperty("--story-progress", scrollPosition);
+      return;
+    }
     const bounds = art.getBoundingClientRect();
     scrollPosition = Math.max(0, Math.min(1, (innerHeight - bounds.top) / (innerHeight + bounds.height)));
   }
@@ -188,7 +226,7 @@ function mountTerrain(figure) {
 
     const reduced = motionPreference.matches;
     const animate = Boolean(renderer && !reduced && !paused && visible && !document.hidden && !suspended);
-    figure.dataset.webglState = renderer && !(image && reduced) ? "ready" : "fallback";
+    figure.dataset.webglState = renderer && !((image || story) && reduced) ? "ready" : "fallback";
     figure.dataset.motionState = reduced ? "reduced" : paused ? "paused" : animate ? "running" : "static";
     const hideToggle = !renderer || reduced;
     if (hideToggle && document.activeElement === toggle) toggle.parentElement.focus({ preventScroll: true });
@@ -199,6 +237,7 @@ function mountTerrain(figure) {
       elapsed = 0;
       scrollPosition = 0;
     } else if (animate) {
+      measureChapterStops();
       readScroll();
     }
     draw();
@@ -208,13 +247,18 @@ function mountTerrain(figure) {
   function resize() {
     width = art.clientWidth;
     height = art.clientHeight;
+    if (story && frame !== undefined) {
+      measureChapterStops();
+      readScroll();
+    }
     draw();
   }
 
   function initialize() {
     try {
-      const readyForImage = image?.naturalWidth && !motionPreference.matches;
-      renderer = !image || readyForImage ? createRenderer(canvas, image) : null;
+      const imageAvailable = !image || image.naturalWidth;
+      const useWebGL = imageAvailable && !(motionPreference.matches && (image || story));
+      renderer = useWebGL ? createRenderer(canvas, image) : null;
     } catch {
       renderer = null;
     }
@@ -229,13 +273,14 @@ function mountTerrain(figure) {
   const resizing = "ResizeObserver" in window && new ResizeObserver(resize);
   if (intersection) intersection.observe(art);
   if (resizing) resizing.observe(art);
+  if (resizing && story) resizing.observe(story);
   addEventListener("resize", resize, { signal });
   addEventListener("scroll", () => {
     if (frame !== undefined) readScroll();
   }, { passive: true, signal });
   document.addEventListener("visibilitychange", update, { signal });
   function updatePreference() {
-    if (image && !renderer && !motionPreference.matches) initialize();
+    if ((image || story) && !renderer && !motionPreference.matches) initialize();
     else update();
   }
   function listenForPreference() {

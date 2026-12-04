@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "files": [
     {
       "path": ".gitattributes",
@@ -17,7 +17,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "8b4797c59c6a60f049183c2c93abdc5688bbf548b5dada82be46334bf210cb98"
+      "sha256": "ce8ca237471c2e8be518f230007820d2b4e5691516275678c27b9fe5f3e208bc"
     },
     {
       "path": "assets/readme-hero.svg",
@@ -33,7 +33,7 @@
     },
     {
       "path": "docs/VALIDATION.md",
-      "sha256": "7cc734344680de96f8c8bfa5c2e3e6a2645082fcf1bb35df52f4333bf018469d"
+      "sha256": "ffbba8c10db963565eae3c7bfd4eb94b158190d280a6828a8fff8da71d02c856"
     },
     {
       "path": "examples/project-record.md",
@@ -49,7 +49,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "031a0e94ede467251398ce61cb8a6152d5c40621f8d397f8a9271f285fc4653c"
+      "sha256": "d6d17cd4eae8b3c3084e6b9f7c725a89b2b26331e93259fb23fefc92a88cd11d"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -61,19 +61,27 @@
     },
     {
       "path": "skills/formsemble/assets/motion-starter/image.html",
-      "sha256": "a2a8a61566d7c69a987e1f6b71314ae12ff23096742414ef0bce8aa99c91b613"
+      "sha256": "7d7549db063572095a2d1e130c893a880c0dccb9683026b111e70e1883936385"
     },
     {
       "path": "skills/formsemble/assets/motion-starter/index.html",
-      "sha256": "1e85e40ea9acfe920e454839bd1a19caf698c6f3f72c81750ec43211f6158d25"
+      "sha256": "e14af7577084347c79d0c65ca6ab7ffc55cb4334a2e645c670d2039f492f2576"
     },
     {
       "path": "skills/formsemble/assets/motion-starter/motion.js",
-      "sha256": "df20c7f5c3b9bd695829bd973abf72026b489d942ceebe2ac81c6617d5fd74eb"
+      "sha256": "a5eea30271b31074b6293829f0b9ce22690eca1a28aeda986726a31591d63ffe"
+    },
+    {
+      "path": "skills/formsemble/assets/motion-starter/story.html",
+      "sha256": "790288a89eb8931e59961611103d8c10ea05bf855affbde96e7249424ae9b46d"
     },
     {
       "path": "skills/formsemble/assets/motion-starter/styles.css",
-      "sha256": "1a338fd8d0a0cf68647b5b920c7cf3238a9b44f5895c9e61f1a9868aa18dc875"
+      "sha256": "738870381bdecc2a25e6a44463a1a81becd4b1b8f372a845d30d095ebf7510e7"
+    },
+    {
+      "path": "skills/formsemble/assets/motion-starter/transitions.css",
+      "sha256": "8e561f133e87b02320426f2b9dc0081ebb24f91a5c3019cb7b7b75282a94c829"
     },
     {
       "path": "skills/formsemble/assets/project-note-template.md",
@@ -93,7 +101,7 @@
     },
     {
       "path": "skills/formsemble/references/browser-audit.md",
-      "sha256": "61b3fd9b568d2de78b932181e1c5b517744993f3a9385ff9bacc2c74af66d9eb"
+      "sha256": "15dc7072628da2e267f7d7dc00de57bce2aa9b9b0f9d2cb4e6e34d7da71be314"
     },
     {
       "path": "skills/formsemble/references/implementation.md",
@@ -121,11 +129,11 @@
     },
     {
       "path": "skills/formsemble/references/web-motion.md",
-      "sha256": "392afff296035a7c57976237ea60beb59068a94a0f9f2a6ec3fced589368bb69"
+      "sha256": "1f0e9118b0c94bdc79242f5fa6bbb23a8f1287b5d50621c880fb05bdef46b8ce"
     },
     {
       "path": "skills/formsemble/scripts/browser_audit.py",
-      "sha256": "d7326c7c9ec2d3b4c727551146f23d1ebe0d79af06f137552c9f28d42d59f863"
+      "sha256": "bc9fae8dfc9ccf37e1f5accd4dc1dc6a8178d052dc053b3b3356a963e2a7f0e2"
     },
     {
       "path": "skills/formsemble/scripts/check_review.py",
@@ -133,11 +141,11 @@
     },
     {
       "path": "skills/formsemble/scripts/score_review.py",
-      "sha256": "7fea0e498480c28195a124c39cdf0e6cea9b020256715375368b7220df6784bc"
+      "sha256": "e405b8088b04573292fd6b9c4bfdd239a9f0b3759bc25522113a9456099f3de3"
     },
     {
       "path": "tests/test_browser_audit.py",
-      "sha256": "644d49bdf10cb6bc8e4e2a141089f6ae2d39bc274fd1e00554e4ae8bf7b9903a"
+      "sha256": "a900305fe1bd90b492e9428253139a812ec2f026ec4304e2a43b937f56578dec"
     },
     {
       "path": "tests/test_check_review.py",
@@ -149,7 +157,7 @@
     },
     {
       "path": "tests/test_score_review.py",
-      "sha256": "c056a172841fdf1a30ddc7526b9eef96e3a787c8a30811b4f3d11e122504708f"
+      "sha256": "4825934938df7ae15006285aa0b808dc5a3d2385cda5eecaeb45fbfea59ff841"
     },
     {
       "path": "tests/test_verify_package.py",

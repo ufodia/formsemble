@@ -4,7 +4,23 @@ Use this workflow for performance, animated web experiences, and requested desig
 
 ## Measure the site in a browser
 
-Run [browser_audit.py](../scripts/browser_audit.py) from the skill folder, or use its full installed path. It uses Python Playwright and local Chromium or Chrome. Install Playwright in the project’s normal Python environment only if authorized. If the project uses `uv` or another environment manager, select the environment that can import Playwright. The help command works without it.
+Run [browser_audit.py](../scripts/browser_audit.py) from the skill folder, or use its full installed path. It uses Python Playwright and local Chromium, Chrome, or Edge. Select an environment that can import Playwright. The help command works without it.
+
+For a site audit and review, collect a scorecard and its evidence in one new directory.
+
+```sh
+python3 scripts/browser_audit.py http://127.0.0.1:8765/ --channel chrome --profile both --runs 3 --mobile-cpu-rate 4 --mobile-network slow-4g --scorecard audit-home
+```
+
+### Bundle files
+
+- `scorecard.json` lists lab scores by profile, metric medians, ranges, available run counts, and the navigation and capture results. It starts with `null` values for the review estimate and field data.
+- `browser-audit.json` records the raw repeats, final URLs, errors, browser settings, and scoring thresholds.
+- `captures/` holds each requested viewport capture and a separate reduced-motion capture per profile. With `--reduced-motion reduce`, the numbered captures already use that preference and the card points at the first capture for each profile. Supplemental reduced-motion captures leave the primary lab scores as measured.
+
+Rendered checks identify the document title and language, count headings at level one and main landmarks in the DOM, and measure horizontal overflow at the capture width. Open the images and read the navigation results before passing them to a reviewer. A challenge screen, login wall, or error page can return HTTP 200. Check visible focus, keyboard operation, accessibility, transition behavior, and rendered content against the actual task in the browser. Keep those findings in the review evidence.
+
+`--scorecard` creates its own report and captures and rejects an existing directory, `--output`, or `--screenshots`. Use the raw measurement command to specify an output file.
 
 ```sh
 python3 scripts/browser_audit.py http://127.0.0.1:8765/ --channel chrome --profile both --runs 3 --output audit.json
@@ -17,6 +33,8 @@ For an emulated mobile stress run add `--mobile-cpu-rate 4 --mobile-network slow
 The report includes navigation outcomes, browser errors, repeats and medians by profile, and a weighted 0–100 **Formsemble lab score** with its thresholds in the JSON. Read the individual values and missing evidence alongside the score.
 
 Exit 0 means all requested measurements and captures were collected. Exit 1 retains an incomplete report. Exit 2 signals invalid input, setup failure, or a write failure. Score levels are measurements of the declared lab conditions. Review errors and per-profile timings before using the score to support a release decision.
+
+A profile gets a lab score when every requested repeat yields each required metric and resolves to a consistent final URL. A profile with missing data or mixed destinations retains its collected values and a null score. A missing capture can leave a measured score intact while the bundle remains incomplete. FCP and requested frame cadence stay visible as diagnostics alongside the three scored metrics.
 
 | Observation | Interpretation |
 |---|---|
@@ -45,5 +63,13 @@ Copy [the rating template](../assets/site-score-template.json) and set `surface`
 ```sh
 python3 scripts/score_review.py rating.json
 ```
+
+To attach the reviewer estimate to the existing scorecard, set `surface` to the exact `requested_url` in the card and cite evidence from that run. The command checks the URL and the raw lab report fingerprint and emits the combined card to standard output. Save it as a new file in the bundle directory so its relative evidence paths still resolve.
+
+```sh
+python3 scripts/score_review.py rating.json --scorecard audit-home/scorecard.json > audit-home/reviewed-scorecard.json
+```
+
+The combined card reports each 0–100 lab score, the 1–10 reviewer estimate with its evidence, and field data availability. An incomplete browser collection or missing required rating returns exit 1 and retains the available data.
 
 Exit 0 indicates an aggregate was computed. Exit 1 indicates incomplete ratings, with a null total. Exit 2 indicates an invalid input or read failure. Label the result as a Formsemble estimate and name the reviewer basis. The published [Awwwards weights](https://www.awwwards.com/about-evaluation/) and the upstream [Jury rubric](https://github.com/juliobsz/skills/blob/65131d38dc5206b7cac77464fe98b40137d1a5fc/jury/references/quality-bar.md) informed this workflow. Formsemble is independent of both. Keep unresolved task, accessibility, and performance findings visible and prioritize fixes by their effect on users. An aggregate has no approval or award status.

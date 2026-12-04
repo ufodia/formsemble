@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><strong>MIT</strong></a>
-  &nbsp;·&nbsp; v1.3.3
+  &nbsp;·&nbsp; v1.4.0
   &nbsp;·&nbsp; Codex and Claude Code formats
   &nbsp;·&nbsp; Python is optional for the design workflow
 </p>
@@ -42,7 +42,7 @@ Use /formsemble in Claude Code. See [more task prompts](examples/prompts.md), in
 
 For work likely to continue, a small project-local design note keeps decisions and corrections available to the next session. It does not store project facts in the installed skill.
 
-For an expressive web interface, the [WebGL and motion starter](skills/formsemble/references/web-motion.md) includes a browser-ready example with an entrance, a scroll-linked canvas, native interaction feedback, and a static path. The [browser audit and scoring guide](skills/formsemble/references/browser-audit.md) shows how to collect repeatable lab measurements and calculate an evidence-based reviewer rating.
+The [WebGL and motion starter](skills/formsemble/references/web-motion.md) ships runnable procedural and image scenes, scroll chapters, and a shared-element page transition with ordinary links. The [browser scorecard](skills/formsemble/references/browser-audit.md) collects repeatable lab measurements and desktop, mobile, and reduced-motion captures. Add observations from a rendered-evidence review to calculate a separate weighted design rating.
 
 ## What makes the workflow distinct
 
@@ -124,8 +124,8 @@ Exit 0 means the record is valid and its recorded checks are satisfied; 1 means 
 | [skills/formsemble/references/](skills/formsemble/references/) | Product model, studio responsibilities, visual direction, implementation, review, memory, and host portability |
 | [skills/formsemble/assets/](skills/formsemble/assets/) | Optional project notes, review templates, and a runnable WebGL and motion starter |
 | [skills/formsemble/scripts/check_review.py](skills/formsemble/scripts/check_review.py) | Read-only consistency and file-hash checker for review records |
-| [skills/formsemble/scripts/browser_audit.py](skills/formsemble/scripts/browser_audit.py) | Real-browser lab measurements with optional Python Playwright |
-| [skills/formsemble/scripts/score_review.py](skills/formsemble/scripts/score_review.py) | Weighted estimate from cited reviewer ratings |
+| [skills/formsemble/scripts/browser_audit.py](skills/formsemble/scripts/browser_audit.py) | Real-browser measurements, captures, and scorecard with optional Python Playwright |
+| [skills/formsemble/scripts/score_review.py](skills/formsemble/scripts/score_review.py) | Weighted estimate from cited reviewer ratings with optional scorecard attachment |
 | [tools/install_skill.py](tools/install_skill.py) | Conservative Codex and Claude Code local installer |
 | [tools/build_windows_bundle.py](tools/build_windows_bundle.py) | Offline Windows folder-creator source |
 | [tools/verify_package.py](tools/verify_package.py) | Release inventory and fingerprint check |

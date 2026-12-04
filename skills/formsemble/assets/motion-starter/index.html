@@ -6,13 +6,14 @@
   <title>North Fork · Read the watershed</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="transitions.css">
   <script src="motion.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
   <header class="site-header frame">
     <a class="wordmark" href="#content">North Fork <span>Field Lab</span></a>
-    <nav aria-label="Main navigation"><a href="#details">Field guide</a></nav>
+    <nav aria-label="Main navigation"><a href="#details">Field guide</a><a href="story.html">Watershed study</a></nav>
   </header>
   <main id="content" tabindex="-1">
     <section class="hero frame" aria-labelledby="hero-title">
@@ -46,7 +47,10 @@
         <details>
           <summary>Follow the drainage</summary>
           <p>Look for valleys between the slopes. Water runs downslope and joins smaller channels along the way.</p>
-          <p><a href="image.html">View the drainage map</a></p>
+          <a class="map-preview" href="image.html">
+            <img class="map-preview-art" src="contours.jpg" alt="" width="600" height="500" loading="lazy">
+            <span>View the drainage map <span aria-hidden="true">→</span></span>
+          </a>
         </details>
         <details>
           <summary>Find the outlet</summary>

@@ -1,5 +1,11 @@
 # Validation scope
 
+## Motion recipes and scorecard verification, 2026-12-04
+
+Windows Chrome 158 confirmed the native shared-element transition from the field-guide thumbnail to the map page. The test observed the browser's transition lifecycle on a keyboard-initiated navigation and checked ordinary navigation with reduced motion, JavaScript disabled, Back, and opening in a new tab. The scroll story changed the rendered WebGL pixels and progress cue as the chapter advanced. Its content remained reachable with reduced motion, WebGL disabled, and JavaScript disabled. The WebGL exercises used software rendering.
+
+The scorecard CLI captured the live Decision Recheck homepage in Chrome with three fresh contexts per desktop and mobile profile, plus one reduced-motion capture per profile. The mobile lab profile used 4× CPU slowdown and Slow 4G emulation. One shorter desktop collection missed a paint and left the profile score unavailable. A separate run with a 2,600 ms settle window collected every requested sample. The bundle retained raw measurements, profile scores, and capture fingerprints. A local 404 stayed unscored, and rerunning into its existing bundle directory preserved the first result. A review of the rendered homepage and demo states exercised the separate weighted rating attachment. Keyboard navigation, evidence links, and local invalid-import recovery were also exercised on the demo. These checks cover an emulated mobile viewport and a bounded local lab run.
+
 ## Web motion and site audit verification, 2026-11-30
 
 Windows Chrome 158 exercised both local starter routes at 320 and 1440 CSS pixels. On the normal-motion runs, successive canvas captures changed, keyboard pause held the image steady, and resume restarted the loop. The guide destination and native disclosure remained keyboard reachable. Reduced motion and disabled WebGL preserved the image-plane illustration; the page also rendered with JavaScript disabled. The WebGL interaction checks used Chrome's software renderer.
