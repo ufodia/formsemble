@@ -45,6 +45,12 @@ A profile gets a lab score when every requested repeat yields each required metr
 
 Compare against a previous matched run or a stated product budget. Browser lab runs use local profiles and a bounded observation window. For real-user Core Web Vitals use field data, including INP and percentile coverage. For reproducible motion evidence also replay the actual scroll, toggle, or interaction and use the [review's interaction record](review.md#replay-important-interactions). See [Google’s Web Vitals guide](https://web.dev/articles/vitals) and [blocking time definition](https://web.dev/articles/tbt).
 
+### Check media seeking through the host
+
+For a player or scroll-driven media scrub, try seeking beyond the buffered portion and verify that the browser actually reaches the requested playback time or frame. Keep the target time, buffered state, and observed result in the replay record. A `seeked` event can occur even if the playhead lands elsewhere.
+
+If a local seek fails, inspect the media request for `Range` and its response for `206 Partial Content` and the expected `Content-Range`. If the host returns the whole file, repeat with the same media and interaction on a deployment-like host that handles ranges before changing the player. The starter's basic static server is suitable for its HTML, scripts, styles, and image assets. [HTTP range semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-14.2) · [Jury's local media serving fix](https://github.com/juliobsz/skills/commit/79e5a72129e3ebe37b8cd3d61a23419062703615)
+
 ## Produce a review estimate
 
 When a rating is requested, give a fresh reviewer rendered captures, a minimal visitor task, and the measurements. Hold back implementation rationale, prior scores, and the builder’s verdict until the first reading. A builder rating their own work records `self`. When an area lacks evidence, leave it unrated.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "files": [
     {
       "path": ".gitattributes",
@@ -17,7 +17,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "ce8ca237471c2e8be518f230007820d2b4e5691516275678c27b9fe5f3e208bc"
+      "sha256": "3d5094ccf7dd1409282acf01f8a7deb6017e439073061993a4e4aadefd7cd1a1"
     },
     {
       "path": "assets/readme-hero.svg",
@@ -101,7 +101,7 @@
     },
     {
       "path": "skills/formsemble/references/browser-audit.md",
-      "sha256": "15dc7072628da2e267f7d7dc00de57bce2aa9b9b0f9d2cb4e6e34d7da71be314"
+      "sha256": "d4ffcb051259fb65a2b0ea58da991923d8f45d8b13a606a4667a6f1443423475"
     },
     {
       "path": "skills/formsemble/references/implementation.md",
