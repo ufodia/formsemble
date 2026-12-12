@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "files": [
     {
       "path": ".gitattributes",
@@ -17,7 +17,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "3d5094ccf7dd1409282acf01f8a7deb6017e439073061993a4e4aadefd7cd1a1"
+      "sha256": "35922ddd23db507e31410290c4faeca34ca2b38e2efa4e9a9928266a3863b53c"
     },
     {
       "path": "assets/readme-hero.svg",
@@ -49,7 +49,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "d6d17cd4eae8b3c3084e6b9f7c725a89b2b26331e93259fb23fefc92a88cd11d"
+      "sha256": "6abdf196343d8badace0075996f87fcdceeb2388c243f944f28445be2fc203cc"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -121,7 +121,7 @@
     },
     {
       "path": "skills/formsemble/references/review.md",
-      "sha256": "ba64f0c71566d70a822d2904e28461fc74897cef2a8db816181d40a25e899de1"
+      "sha256": "37727a62007705eb91c0281690fc2407093a907dcadd71b0ae6a4c8a08507eb9"
     },
     {
       "path": "skills/formsemble/references/studio-roles.md",

@@ -8,6 +8,7 @@
 - [Turn critique into repairs](#turn-critique-into-repairs)
 - [Compare the same rendered state](#compare-the-same-rendered-state)
 - [Replay important interactions](#replay-important-interactions)
+- [Check feedback that expires](#check-feedback-that-expires)
 - [Record the actual evidence](#record-the-actual-evidence)
 - [Use the optional checker](#use-the-optional-checker)
 - [Scope completion language](#scope-completion-language)
@@ -88,6 +89,14 @@ For an [editable generated draft](implementation.md#preserve-edits-to-generated-
 When motion affects feedback, visibility, or availability of a control, replay that interaction with normal and reduced motion. Record which preference was active and whether the task and state change completed under each setting. A still can show the state at capture time. Keep timing, focus, or input claims in runtime notes or a test log.
 
 For an independent first reading, give a fresh reviewer the rendered evidence and the user situation needed to interpret it. Ask what action looks possible, what changed, and which evidence supports the answer. Hold the intended interpretation and prior verdict until after the first reading. Label a review by the builder as self-review.
+
+## Check feedback that expires
+
+Trigger the toast, banner, or timed instruction through the real interaction. With no early dismissal, time from when the full message is readable in the viewport until content becomes unreadable, is replaced, or disappears. Include a realistic long message at the affected width. Repeat with reduced motion if it changes the timing. Record the message or locale, the observed interval, and the product's timing criterion when one exists. A configured countdown or a still image cannot establish the available reading time.
+
+If the text or action is needed to continue or recover, wait for expiry and try to find and use it from the current state. Keep it available until explicit dismissal or provide a persistent, discoverable equivalent that works without repeating the triggering action. For example, if a failed save briefly explains how to repair a field, confirm that the field also retains the instruction and allows recovery after the toast disappears. Replay the same case after repair.
+
+This browser check was informed by [gstack's transient-feedback review](https://github.com/garrytan/gstack/commit/8e8674724025061f596411e5f610247773702d46).
 
 ## Record the actual evidence
 
