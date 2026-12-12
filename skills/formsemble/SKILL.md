@@ -1,7 +1,7 @@
 ---
 name: formsemble
 license: MIT
-description: Understand, design, implement, and review digital-product interfaces using rendered evidence. Use for focused UI fixes, complete flows, design systems, WebGL and motion work, or website audits with browser performance and scoring. Do not use for unrelated backend work or standalone illustration generation.
+description: Design, implement, and review digital-product interfaces using rendered evidence. Use for UI fixes, full flows, design systems, AI-assisted web prototypes, editorial or bento layouts, GSAP, Three.js, Canvas, WebGL, accessibility, and browser performance audits. Exclude backend-only tasks and standalone illustration.
 ---
 
 # Formsemble
@@ -62,6 +62,8 @@ If delegation is unavailable, perform focused sequential passes yourself. Call t
 
 For new visual direction or meaningful aesthetic change, read [art direction](references/art-direction.md). Translate words such as "premium," "playful," or "professional" into observable decisions about composition, typography, density, content, materials, motion, and interaction feedback.
 
+For a new site identity, an editorial layout, or a bento grid, [choose the structure from real content](references/web-composition.md). Use the working two-layout example when comparing hierarchy, reflow, or task continuity.
+
 For Studio work without an established direction, compare two materially different hypotheses using the same representative screen and realistic content. If creating both complete variants would waste effort, use compact sketches or rationale and implement the recommended direction. A palette swap is not a separate concept. Do not demand a user choice unless the alternatives represent an unresolved consequential preference.
 
 Choose a product-specific visual signature and a coherent grammar. For a substantial new direction, record the [fact and design decisions behind it](references/art-direction.md#carry-the-idea-into-the-task). Verify it in the opening view and in a representative task or secondary state. Reuse sound tokens and components. Explain the strongest decisions through the task and audience.
@@ -74,7 +76,11 @@ For implementation, read [building the interface](references/implementation.md).
 
 Implement real controls, navigation, and feedback using the existing stack and contracts. Keep prototype-only behavior explicit. Use actual assets when available; use image tools for requested imagery when appropriate, never as proof of a working UI. Avoid changing architecture, dependencies, or deployment settings merely to make styling easier.
 
+For an AI-assisted prototype or a generated full-stack flow, [define a small build brief and verify the handoff](references/prototype-to-product.md). Follow one action through the real data path before extending it.
+
 For an expressive web surface that benefits from motion, pick a runnable recipe from [the WebGL and motion starter](references/web-motion.md). It covers procedural and image WebGL, entrance and interaction feedback, scroll chapters, and shared-element navigation. Start with the project's key interaction and preserve ordinary navigation, content, and controls in the static and reduced-motion paths.
+
+For GSAP or rapid repeated input, [test a reversible transition and its teardown](references/web-motion.md#interrupt-and-reverse-a-transition). For an interactive 3D model, [build a Three.js scene with a Canvas alternative](references/interactive-scenes.md).
 
 Resolve material findings in the representative slice, then extend the agreed grammar across the requested scope. If a necessary check is unavailable, record the gap and continue useful authorized work without treating the slice as verified. Recheck shared components in their affected contexts. Do not stop at the slice when the user asked for the whole flow or product.
 
@@ -91,6 +97,8 @@ Read [review and evidence](references/review.md) for Flow and Studio work. Use t
 Keep separate statuses for intent, task completion, visual craft, accessibility checks, responsiveness/content fit, and behavior preservation: **pass**, **fail**, **not tested**, or **not applicable with a reason**. "Tool unavailable" means not tested. Do not average failures into a favorable overall score.
 
 For a requested website performance audit or score, use the automated scorecard in [browser measurement and site scoring](references/browser-audit.md) when local browser tools are available. Inspect the rendered evidence before rating. Report the measured lab score and any evidence-based reviewer rating separately from these completion checks. Keep the raw measurements and the input conditions.
+
+For lag during a tap, click, or keyboard action, [sample the interaction on the affected device](references/browser-audit.md#measure-an-action-on-a-device) and replay it after the change.
 
 Keep discretionary polish proportional to the requested outcome and any agreed limit. Finish repairable material defects within scope. If a repair is blocked, complete independent work and identify the remaining limitation.
 

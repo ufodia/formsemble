@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><strong>MIT</strong></a>
-  &nbsp;·&nbsp; v1.4.2
+  &nbsp;·&nbsp; v1.5.0
   &nbsp;·&nbsp; Codex and Claude Code formats
   &nbsp;·&nbsp; Python is optional for the design workflow
 </p>
@@ -43,6 +43,15 @@ Use /formsemble in Claude Code. See [more task prompts](examples/prompts.md), in
 For work likely to continue, a small project-local design note keeps decisions and corrections available to the next session. It does not store project facts in the installed skill.
 
 The [WebGL and motion starter](skills/formsemble/references/web-motion.md) ships runnable procedural and image scenes, scroll chapters, and a shared-element page transition with ordinary links. The [browser scorecard](skills/formsemble/references/browser-audit.md) collects repeatable lab measurements and desktop, mobile, and reduced-motion captures. Add observations from a rendered-evidence review to calculate a separate weighted design rating.
+
+## Try a web workflow
+
+| Goal | Working example |
+|---|---|
+| Compare an editorial composition and a bento grid | [Tide Studies](skills/formsemble/references/web-composition.md) preserves ink and frame selections across layouts and exports a real PNG. [Optional GSAP motion](skills/formsemble/references/web-motion.md#interrupt-and-reverse-a-transition) handles reversal and live preference changes. |
+| Explain spatial data | [Rising water](skills/formsemble/references/interactive-scenes.md) renders the same terrain in Three.js and Canvas 2D with a keyboard-accessible water level. |
+| Turn an AI prototype into a working feature | [Brief and handoff](skills/formsemble/references/prototype-to-product.md) traces an interaction to a saved record and tests a lost response. |
+| Diagnose slow input | [Interaction sampling](skills/formsemble/references/browser-audit.md#measure-an-action-on-a-device) separates queueing, handler work and estimated time to presentation on an inspected device. |
 
 ## What makes the workflow distinct
 
@@ -122,7 +131,8 @@ Exit 0 means the record is valid and its recorded checks are satisfied; 1 means 
 | [skills/formsemble/LICENSE](skills/formsemble/LICENSE) | MIT terms travel with the installed skill copy |
 | [skills/formsemble/SKILL.md](skills/formsemble/SKILL.md) | Portable workflow and routing to the relevant guidance |
 | [skills/formsemble/references/](skills/formsemble/references/) | Product model, studio responsibilities, visual direction, implementation, review, memory, and host portability |
-| [skills/formsemble/assets/](skills/formsemble/assets/) | Optional project notes, review templates, and a runnable WebGL and motion starter |
+| [skills/formsemble/assets/](skills/formsemble/assets/) | Project notes, review templates and runnable layout, motion and 3D examples |
+| [skills/formsemble/scripts/interaction_sample.js](skills/formsemble/scripts/interaction_sample.js) | Local DevTools snippet for observed input, processing and presentation timing |
 | [skills/formsemble/scripts/check_review.py](skills/formsemble/scripts/check_review.py) | Read-only consistency and file-hash checker for review records |
 | [skills/formsemble/scripts/browser_audit.py](skills/formsemble/scripts/browser_audit.py) | Real-browser measurements, captures, and scorecard with optional Python Playwright |
 | [skills/formsemble/scripts/score_review.py](skills/formsemble/scripts/score_review.py) | Weighted estimate from cited reviewer ratings with optional scorecard attachment |

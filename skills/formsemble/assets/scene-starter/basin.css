@@ -1,0 +1,59 @@
+body {
+  background: #f6f3e9;
+  color: #19372f;
+  font: 1.125rem/1.5 system-ui, sans-serif;
+  margin: auto;
+  max-width: 76rem;
+  padding: 0 5vw 2rem;
+}
+
+header {
+  border-bottom: 1px solid #a9b2a0;
+  font-weight: 700;
+  padding: 1.25rem 0;
+}
+
+header span, figcaption { color: #4e645c; font-weight: 400; }
+
+main {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  align-items: center;
+  gap: 3vw;
+  padding-top: clamp(2rem, 9vh, 6rem);
+}
+
+h1 {
+  margin: 0;
+  font: 400 clamp(3rem, 6.7vw, 6rem)/0.99 Georgia, serif;
+  letter-spacing: -0.055em;
+}
+
+#controls { margin-top: 2rem; }
+.reading { display: flex; justify-content: space-between; font-weight: bold; }
+#level { color: #0554a1; font-variant-numeric: tabular-nums; }
+input { accent-color: #0554a1; width: 100%; height: 44px; margin: 0; }
+#coverage { margin: 0 0 1rem; font-variant-numeric: tabular-nums; }
+button {
+  cursor: pointer;
+  border: 1px solid;
+  padding: 0.62rem 1.15rem;
+  color: inherit;
+  background: transparent;
+  border-radius: 2rem;
+  font: inherit;
+}
+button:hover { background: #dee3cf; }
+:focus-visible { outline: 3px solid #9c3b13; outline-offset: 3px; }
+figure { margin: 0; min-width: 0; }
+#stage { aspect-ratio: 6/5; }
+canvas { width: 100%; height: 100%; display: block; }
+canvas[hidden] { display: none; }
+#plan { width: auto; margin: auto; image-rendering: pixelated; }
+figcaption { font-size: 0.9rem; text-align: center; margin-top: 1rem; }
+
+@media (max-width: 48rem) {
+  main { display: flex; flex-direction: column; align-items: stretch; padding-top: 1.5rem; }
+  #controls { margin-top: 1rem; }
+  figure { max-width: 28rem; width: 100%; margin: auto; }
+}

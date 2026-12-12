@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tide Studies · Estuary Print Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="studio.css">
+  <script src="print.js" defer></script>
+  <script type="module">
+    if (new URL(location.href).searchParams.get("motion") === "gsap") {
+      try {
+        const [{ enhancePrint }, { gsap }, { default: ScrollTrigger }] = await Promise.all([
+          import("./motion.mjs"),
+          import("./node_modules/gsap/index.js"),
+          import("./node_modules/gsap/ScrollTrigger.js"),
+        ]);
+        const start = () => enhancePrint(document.body, gsap, ScrollTrigger);
+        let dispose = start();
+        window.addEventListener("pagehide", () => dispose());
+        window.addEventListener("pageshow", event => {
+          if (event.persisted) dispose = start();
+        });
+      } catch (error) {
+        console.warn("The local GSAP preview is unavailable. Using immediate changes.", error);
+      }
+    }
+  </script>
+</head>
+<body data-layout="editorial">
+  <header>
+    <strong>Estuary <span>Print Studio</span></strong>
+    <fieldset class="switch">
+      <legend>Layout</legend>
+      <label><input type="radio" name="layout" value="editorial" checked>Editorial</label>
+      <label><input type="radio" name="layout" value="bento">Bento</label>
+    </fieldset>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Tide <em>Studies</em></h1>
+      <p>A digital print in two inks. Choose a colour for the water and see how the tide changes around the sun.</p>
+    </section>
+    <figure>
+      <div class="mount">
+        <canvas width="1200" height="1500" role="img" aria-label="A red sun over cobalt tidal ridges"></canvas>
+      </div>
+      <figcaption>Digital print <span>1200 × 1500 px</span></figcaption>
+    </figure>
+    <div class="settings">
+      <fieldset class="inks">
+        <legend>Water ink</legend>
+        <label><input type="radio" name="ink" value="cobalt" checked>Cobalt</label>
+        <label><input type="radio" name="ink" value="pine">Pine</label>
+        <label><input type="radio" name="ink" value="plum">Plum</label>
+      </fieldset>
+      <button class="frame" aria-pressed="false" type="button" disabled>Preview frame</button>
+    </div>
+    <div class="export">
+      <button class="save" type="button" disabled>Save print <span>PNG ↓</span></button>
+      <small>Includes the artwork only, without the frame.</small>
+      <noscript>Enable JavaScript to draw and save your print.</noscript>
+      <p role="status"></p>
+    </div>
+  </main>
+</body>
+</html>

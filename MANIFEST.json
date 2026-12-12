@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "files": [
     {
       "path": ".gitattributes",
@@ -17,7 +17,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "35922ddd23db507e31410290c4faeca34ca2b38e2efa4e9a9928266a3863b53c"
+      "sha256": "54346bd9cbd051d555111d44c1a6ee251ccdec46086a1b277ad30f90ba0b0ea9"
     },
     {
       "path": "assets/readme-hero.svg",
@@ -33,7 +33,7 @@
     },
     {
       "path": "docs/VALIDATION.md",
-      "sha256": "ffbba8c10db963565eae3c7bfd4eb94b158190d280a6828a8fff8da71d02c856"
+      "sha256": "3ff6fbd5b9899bd4d0fc35302b5b84a1d3e47a30a483c22f30ad97e7304e9cca"
     },
     {
       "path": "examples/project-record.md",
@@ -49,11 +49,27 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "6abdf196343d8badace0075996f87fcdceeb2388c243f944f28445be2fc203cc"
+      "sha256": "acb7b11893fb6337bc1864b21aedc569ae3ac526cedf458d2fd35b26e5a654fb"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
-      "sha256": "7fc2f2941bac20b88f9fa5eed8505578ff9262b82547ab00881201b44d5261f4"
+      "sha256": "6b1e7ce3320e2a50e63b818c96369d8f6dc69dd61ff91ac6f44f3cc2643e01a3"
+    },
+    {
+      "path": "skills/formsemble/assets/layout-lab/index.html",
+      "sha256": "d9f77121d7af3c682c72b6b00e498f7bcb6219c09a6fa78439028ccc913d218c"
+    },
+    {
+      "path": "skills/formsemble/assets/layout-lab/motion.mjs",
+      "sha256": "2bc2db18e69b4a684c889f6c9a77fcc4bbe5b87c4b631403c2c5605356629d2c"
+    },
+    {
+      "path": "skills/formsemble/assets/layout-lab/print.js",
+      "sha256": "495717d287f2a6a2ccf5bb9fdbaf1da3210280cb89ec01fbdce90d6f16b9d016"
+    },
+    {
+      "path": "skills/formsemble/assets/layout-lab/studio.css",
+      "sha256": "ddcc352986e4b6d5c70fef0d5d963530d705ef34690fde274bd0672b83b4163d"
     },
     {
       "path": "skills/formsemble/assets/motion-starter/contours.jpg",
@@ -92,6 +108,18 @@
       "sha256": "205347ff8d19bf155f148168662b756756c4bf362ef6698a6be85de97b1f5f0d"
     },
     {
+      "path": "skills/formsemble/assets/scene-starter/basin.css",
+      "sha256": "b9091a01a75483f5aea6747affa5c625bf35c2cab8e07ba6afcb22e767b7ce25"
+    },
+    {
+      "path": "skills/formsemble/assets/scene-starter/basin.js",
+      "sha256": "c57e382c5bdf795c2269087266f3ec9be9f3009b0d8e82cfe29a39a48b4803c8"
+    },
+    {
+      "path": "skills/formsemble/assets/scene-starter/index.html",
+      "sha256": "f54d99869d537fd83e74e4b05065878e244abf1f4f0518f4ac9468afff91de36"
+    },
+    {
       "path": "skills/formsemble/assets/site-score-template.json",
       "sha256": "a5cd7f47cd8a494fcf6724fce0ed9bf714c18afe549838551978cc4f5ed04b07"
     },
@@ -101,11 +129,15 @@
     },
     {
       "path": "skills/formsemble/references/browser-audit.md",
-      "sha256": "d4ffcb051259fb65a2b0ea58da991923d8f45d8b13a606a4667a6f1443423475"
+      "sha256": "9d6efdd4e928b5cc7ed1da12619cf43b375f9815b52f761f603ee6e3917c03c1"
     },
     {
       "path": "skills/formsemble/references/implementation.md",
       "sha256": "fdfa8fcc2842e81b1de153d4d57fe0b415add5743f3f5ef6f5dd12f016a23835"
+    },
+    {
+      "path": "skills/formsemble/references/interactive-scenes.md",
+      "sha256": "8e15076c9902e7c19999588a07d6343f22f18ddc2c5951ff8465e8d6938609b0"
     },
     {
       "path": "skills/formsemble/references/portability.md",
@@ -120,6 +152,10 @@
       "sha256": "245cb1a08897112fbe6d5413c3d4a86a5bfaedb0536439e15dfd7fefd3013018"
     },
     {
+      "path": "skills/formsemble/references/prototype-to-product.md",
+      "sha256": "83356134602162ff516816b56b7dd84a4257f200414ed81e4d8b113dcfbf1d3d"
+    },
+    {
       "path": "skills/formsemble/references/review.md",
       "sha256": "37727a62007705eb91c0281690fc2407093a907dcadd71b0ae6a4c8a08507eb9"
     },
@@ -128,8 +164,12 @@
       "sha256": "531a6c9fa2ce8d2df6237a73f0f3fdaa69d3f7349a961b84e28ee4fb13da5ab8"
     },
     {
+      "path": "skills/formsemble/references/web-composition.md",
+      "sha256": "2ca08ca238924d69d85e579081ecd76a1a5d7ccc9e0df054f2c599a8281fc96f"
+    },
+    {
       "path": "skills/formsemble/references/web-motion.md",
-      "sha256": "1f0e9118b0c94bdc79242f5fa6bbb23a8f1287b5d50621c880fb05bdef46b8ce"
+      "sha256": "760f1da586f107a08689e26051f907499e3348d8420af42487b3abbeb4245dde"
     },
     {
       "path": "skills/formsemble/scripts/browser_audit.py",
@@ -138,6 +178,10 @@
     {
       "path": "skills/formsemble/scripts/check_review.py",
       "sha256": "57b193cde1d54a4ac924d58722d0fc059dcdaa8369694c7f2408455f31f54acf"
+    },
+    {
+      "path": "skills/formsemble/scripts/interaction_sample.js",
+      "sha256": "ebdd99f5f6f0a20282042a24cb77578ab2a25097b4f4dbd4100acfaa6bc43a8c"
     },
     {
       "path": "skills/formsemble/scripts/score_review.py",

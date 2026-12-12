@@ -45,7 +45,27 @@ A profile gets a lab score when every requested repeat yields each required metr
 
 Compare against a previous matched run or a stated product budget. Browser lab runs use local profiles and a bounded observation window. For real-user Core Web Vitals use field data, including INP and percentile coverage. For reproducible motion evidence also replay the actual scroll, toggle, or interaction and use the [review's interaction record](review.md#replay-important-interactions). See [Google’s Web Vitals guide](https://web.dev/articles/vitals) and [blocking time definition](https://web.dev/articles/tbt).
 
-### Check media seeking through the host
+## Measure an action on a device
+
+Use [interaction_sample.js](../scripts/interaction_sample.js) as a browser DevTools snippet on the inspected page. For a physical device, use an already authorized debugging connection. Record the hardware, browser, build, viewport, motion preference, network, starting state and action. Label desktop emulation explicitly when that is the available environment.
+
+Run the snippet with the tab visible. Near the start of its eight-second window, click, tap or press a key once and let the page settle. Choose an action that stays in the document. Repeat from the same state on both builds. Record completion and any error separately. For a navigation or a continuous drag, inspect a performance trace covering the whole journey.
+
+The snippet groups events by nonzero interaction ID and reports the longest event duration in each group. The reporting threshold is 16 ms. Durations are rounded. Inspect all events in a group together. A slow click handler can occupy the apparent presentation delay of an earlier pointer event waiting for the same paint. Adding these overlapping durations inflates latency.
+
+A blank sample can mean an action was below threshold, the event was unavailable, or it missed the window. Repeat interrupted runs. An unsupported observer needs another profiling method. This short trace cannot establish field INP or a percentile.
+
+| Dominant time | Check next |
+|---|---|
+| Input delay | Work already occupying the main thread before the event handler starts |
+| Processing | Cost inside the event dispatch, such as synchronous conversion or a large state update |
+| Presentation estimate | Style, layout and paint after dispatch. Inspect a trace for overlapping work and rounding error |
+
+Use the same visible action and product outcome for the recheck. For example, deferring export may improve the button response while delaying the file itself. Time both and open the file.
+
+See [Event Timing thresholds](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver/observe), [interaction latency phases](https://web.dev/articles/optimize-inp) and [Addy Osmani's Core Web Vitals skill](https://github.com/addyosmani/web-quality-skills/blob/afa8da942115f2961fdbfa80807ea0b232ff6c00/skills/core-web-vitals/SKILL.md).
+
+## Check media seeking through the host
 
 For a player or scroll-driven media scrub, try seeking beyond the buffered portion and verify that the browser actually reaches the requested playback time or frame. Keep the target time, buffered state, and observed result in the replay record. A `seeked` event can occur even if the playhead lands elsewhere.
 

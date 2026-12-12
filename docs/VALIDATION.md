@@ -1,5 +1,15 @@
 # Validation scope
 
+## Web workflows, 2026-12-12
+
+In Windows Chrome 158, the editorial and bento layouts kept the selected ink and frame state through changes of layout. The local server test exercised widths from 320 to 1440 CSS pixels with and without the optional GSAP 3.15.1 modules. The downloaded 1200 × 1500 pine print had the same SHA-256 with the preview frame enabled and disabled. A separate 320 px case with a long Turkish title and 200% root text size exposed an overflowing layout switch. After wrapping the switch, both layouts fit.
+
+An independent replay found that a delayed PNG export could leave the visitor waiting without feedback. After adding a pending message and recovery, a controlled delayed callback checked focus retention, duplicate activation, timeout, retry and a late result from the previous attempt. A failed encoding restored the save action.
+
+The motion replay reversed the frame during its entrance, switched to reduced motion during playback, and checked cleanup and remount. A controlled 100 ms click handler appeared alongside pointer events in one interaction. The snippet retained the handler time and reported the longest event duration once. An idle run and an unavailable observer produced distinct results.
+
+The terrain replay exercised Three.js 0.187.0, a missing module, unavailable WebGL, context loss and restoration, keyboard input, emulated touch and reduced motion. At 70 metres, the 3D and overhead paths reported 82% of samples underwater. At pixel ratios 1 and 2 the drawing buffer stayed within 1200 × 1000. The mobile checks used desktop emulation. Physical phone timing and screen-reader behavior remain unmeasured.
+
 ## Motion recipes and scorecard verification, 2026-12-04
 
 Windows Chrome 158 confirmed the native shared-element transition from the field-guide thumbnail to the map page. The test observed the browser's transition lifecycle on a keyboard-initiated navigation and checked ordinary navigation with reduced motion, JavaScript disabled, Back, and opening in a new tab. The scroll story changed the rendered WebGL pixels and progress cue as the chapter advanced. Its content remained reachable with reduced motion, WebGL disabled, and JavaScript disabled. The WebGL exercises used software rendering.

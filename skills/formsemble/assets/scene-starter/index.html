@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rising water · North Fork Field Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="basin.css">
+  <script type="module" src="basin.js"></script>
+</head>
+<body>
+  <header>North Fork <span>Field Lab</span></header>
+  <main>
+    <section aria-labelledby="title">
+      <h1 id="title">Rising water</h1>
+      <p>Raise the blue waterline to see which slopes stay dry. The narrow valley fills first. The two high ridges remain above water longest.</p>
+      <div id="controls" hidden>
+        <div class="reading"><label for="height">Water level</label><span id="level"></span></div>
+        <input type="range" id="height" min="0" max="70" step="5" value="25">
+        <p id="coverage"></p>
+        <button type="button" id="view" hidden>View from above</button>
+      </div>
+    </section>
+    <figure>
+      <div id="stage" aria-hidden="true" hidden>
+        <canvas id="plan" width="96" height="96"></canvas>
+        <canvas id="relief" hidden></canvas>
+      </div>
+      <figcaption>Illustrative terrain · Uniform water level in metres</figcaption>
+    </figure>
+  </main>
+</body>
+</html>

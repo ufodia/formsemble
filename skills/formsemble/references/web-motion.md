@@ -28,6 +28,27 @@ An image plane uploads the underlying `[data-plane-image]` into WebGL and overla
 
 Start **Read the chapters** and move from the ridge through the valley to the outlet. One progress value drives both the shader highlight and progress cue. Its stops follow reachable native chapter anchors, including the viewport's last scroll position when a final anchor cannot reach the top. Adapt the stops against the content's actual reading sequence. Native scrolling and fragment links remain available. In a framework, use its existing layout and lifecycle hooks and reuse one scroll driver for synchronized effects. Avoid delaying access to prose or controls until an animation reaches its final frame.
 
+## Interrupt and reverse a transition
+
+Make the state change immediately. Give the animation one job, such as showing which object acquired a frame. Keep frequent, time-sensitive input immediate. Prefer a CSS transition for a simple reversible change. For a coordinated sequence, reuse one playhead. Assign each animated property to one owner. Start the reverse from the current position. Check that closing a half-open view, changing route, or switching motion preference also cancels pending callbacks and restores the right focus.
+
+In a [working copy of the layout lab](web-composition.md#run-the-comparison), the basic controls change instantly. To try the optional version, run these commands inside the copy and open [the GSAP example](http://127.0.0.1:8765/?motion=gsap).
+
+```sh
+npm install --no-save --ignore-scripts --no-audit --no-fund gsap@3.15.1
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+[motion.mjs](../assets/layout-lab/motion.mjs) takes the root, GSAP and ScrollTrigger as arguments. Call it after binding the real controls. Retain its returned disposer and call it on unmount. In an application use the host's compatible GSAP modules. The sample imports dependencies locally only for the optional preview. Check the [GSAP license](https://gsap.com/standard-license/) for distribution.
+
+1. At a narrow width, scroll the print into view and back. The mount follows the scroll position over 16 CSS pixels of travel. Switch layouts, resize and verify the start and end positions. Recalculate trigger geometry after late font or image changes that move the section.
+2. Press **Preview frame** twice during its 320 ms transition. Check that the outline reverses smoothly and reaches zero. Press again and switch to reduced motion during playback. The pressed state and full frame must agree immediately. Verify that saving the PNG still works.
+3. Disable reduced motion and remount. Check the number of active triggers owned by this component. This example contributes one when enabled and zero when disabled or disposed. Other page animations must keep working.
+
+For site navigation, reserve directional movement for a meaningful sequence, such as forward and back in an ordered journey. For a tab change, a short crossfade or immediate replacement can preserve place. Exercise native Back, focus, interruption and changed content under both motion preferences.
+
+Further reading includes [GSAP media contexts](https://gsap.com/docs/v3/GSAP/gsap.matchMedia()/), [ScrollTrigger](https://github.com/greensock/gsap-skills/blob/aed9cfd3277740755f6bfc1155c7aa645403b760/skills/gsap-scrolltrigger/SKILL.md), [Emil Kowalski on interrupting UI](https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/interrupt-ui/SKILL.md) and [Vercel's view transitions](https://github.com/vercel-labs/agent-skills/blob/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/react-view-transitions/SKILL.md).
+
 ## Adapt the sequence
 
 | Need | Starting point | Check in the product |
