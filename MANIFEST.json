@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "files": [
     {
       "path": ".gitattributes",
@@ -17,7 +17,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "54346bd9cbd051d555111d44c1a6ee251ccdec46086a1b277ad30f90ba0b0ea9"
+      "sha256": "f27afe1918ebf353bd0ba5e41d8dbc5038af7ca4ee17b293c9ec6050d536b8c4"
     },
     {
       "path": "assets/readme-hero.svg",
@@ -49,7 +49,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "acb7b11893fb6337bc1864b21aedc569ae3ac526cedf458d2fd35b26e5a654fb"
+      "sha256": "fccf9eee26f20d6a6f897113634f0ad897c8c88cc943aec7f8719013bd742522"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -129,7 +129,7 @@
     },
     {
       "path": "skills/formsemble/references/browser-audit.md",
-      "sha256": "9d6efdd4e928b5cc7ed1da12619cf43b375f9815b52f761f603ee6e3917c03c1"
+      "sha256": "7b46c5675d16da293bc6c040f51877e3f4790595bea40535cdd36535984f45bc"
     },
     {
       "path": "skills/formsemble/references/implementation.md",
@@ -173,7 +173,7 @@
     },
     {
       "path": "skills/formsemble/scripts/browser_audit.py",
-      "sha256": "bc9fae8dfc9ccf37e1f5accd4dc1dc6a8178d052dc053b3b3356a963e2a7f0e2"
+      "sha256": "fe36a29c4117adc2e1b454d0cb5bf31041158a6613bd8d30e77c9251f2779d34"
     },
     {
       "path": "skills/formsemble/scripts/check_review.py",
@@ -189,7 +189,7 @@
     },
     {
       "path": "tests/test_browser_audit.py",
-      "sha256": "a900305fe1bd90b492e9428253139a812ec2f026ec4304e2a43b937f56578dec"
+      "sha256": "a6dbaa37b020d62cad21b44498d874d2771e87a673ceb75170ea66a8dacc205d"
     },
     {
       "path": "tests/test_check_review.py",

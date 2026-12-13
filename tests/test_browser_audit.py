@@ -1,4 +1,7 @@
+from contextlib import redirect_stderr
 import importlib.util
+import io
+import os
 from pathlib import Path
 import unittest
 
@@ -11,6 +14,55 @@ spec.loader.exec_module(audit)
 
 def sample(lcp=2000, cls=0.05, blocking=100):
     return {"outcome": "ok", "metrics": {"lcp_ms": lcp, "cls": cls, "blocking_ms": blocking, "fcp_ms": 100}}
+
+
+class HoverPairTests(unittest.TestCase):
+    url = "https://example.org"
+
+    def test_hover_is_opt_in_and_requires_desktop(self):
+        self.assertIsNone(audit.args_for_run([self.url]).hover_pair)
+        for extra in (["--profile", "mobile"], ["--hover-ms", "3001"], ["--hover-ms", "0"]):
+            with self.subTest(extra=extra), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                audit.args_for_run([self.url, "--hover-pair", "#a", "#b", *extra])
+
+    def test_missing_observation_blocks_completion_but_lost_hit_is_evidence(self):
+        args = audit.args_for_run([self.url, "--hover-pair", "#a", "#b"])
+        hit_loss = {"status": "ok", "during": {"hit": False}}
+        run = {**sample(), "run": 1, "errors": [], "page_errors": [], "final_url": self.url}
+        profile = {"lab_score": 100, "samples": [run]}
+        report = {"profiles": {"desktop": profile, "mobile": {"lab_score": 100, "samples": [sample()]}}}
+        self.assertNotIn("hover", audit.evidence_reference(run))
+        self.assertEqual(audit.collection_exit_code(report, args), 1)
+        run["hover"] = hit_loss
+        self.assertEqual(audit.evidence_reference(run)["hover"], hit_loss)
+        self.assertEqual(audit.collection_exit_code(report, args), 0)
+        report["reduced_motion_captures"] = {"desktop": {
+            **run, "screenshot": True, "page_evidence": {"reduced_motion": True},
+            "hover": {"status": "measurement_error"},
+        }}
+        self.assertEqual(audit.collection_exit_code(report, args), 1)
+
+    @unittest.skipUnless(os.environ.get("FORMSEMBLE_TEST_CHROME") == "1", "opt-in local Chrome test")
+    def test_hover_in_chrome(self):
+        from playwright.sync_api import Error, sync_playwright
+
+        args = audit.args_for_run([self.url, "--hover-pair", "#a", "#b", "--hover-ms", "100"])
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            page = browser.new_page()
+            for style, shift, hit in [("width:180px", 100, False), ("transform:translateY(2px)", 0, True),
+                                      ("box-shadow:0 0 5px red", 0, True)]:
+                with self.subTest(style=style):
+                    page.set_content("<!doctype html><style>button{width:80px;height:40px}#a:hover{" + style +
+                                     "}</style><button id=a>A</button><button id=b><span>B</span></button>")
+                    result = audit.optional_hover(page, args, Error)
+                    self.assertEqual(result["status"], "ok", result)
+                    self.assertEqual(result["during"]["dx"], shift)
+                    self.assertEqual(result["during"]["hit"], hit)
+                    self.assertTrue(result["after"]["hit"])
+                    self.assertEqual(result["after"]["dx"], 0)
+            for selector in ("#missing", "#a", "button", "body"):
+                args.hover_pair = ["#a", selector]
+                self.assertEqual(audit.optional_hover(page, args, Error)["status"], "measurement_error")
 
 
 class BrowserLabScoreTests(unittest.TestCase):

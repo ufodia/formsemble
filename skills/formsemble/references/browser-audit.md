@@ -45,6 +45,22 @@ A profile gets a lab score when every requested repeat yields each required metr
 
 Compare against a previous matched run or a stated product budget. Browser lab runs use local profiles and a bounded observation window. For real-user Core Web Vitals use field data, including INP and percentile coverage. For reproducible motion evidence also replay the actual scroll, toggle, or interaction and use the [review's interaction record](review.md#replay-important-interactions). See [Google’s Web Vitals guide](https://web.dev/articles/vitals) and [blocking time definition](https://web.dev/articles/tbt).
 
+## Check a neighboring control on hover
+
+Use `--hover-pair` on an authorized page where hovering is safe. Supply two CSS selectors in order, the trigger and the neighboring control. Each must match one separate element in the main document with its center reachable in the initial desktop viewport.
+
+```sh
+python3 scripts/browser_audit.py http://127.0.0.1:8765/ --channel chrome --profile desktop --runs 1 --hover-pair '#preview' '#use' --scorecard audit-controls
+```
+
+Open the desktop run's `hover` data and the reduced-motion capture's equivalent. After the screenshots, the probe moves the pointer onto the trigger and back out without clicking. It samples the neighbor's bounds and displacement (`dx`, `dy` in CSS pixels) before entry, during hover and after exit. At each point `hit` checks whether the neighbor or its descendant owns the **original** center. Choose `--hover-ms` (50–3000, default 350) for the delay after each move. Repeat at a shorter delay to inspect a transition. Three observations can miss movement between samples.
+
+For example, if expanding Preview shifts Use draft by 92 pixels and `hit` changes from true to false, inspect what covers that location. Reserve room for the label and rerun the same pair. Small decorative movement with an intact target alone warrants no defect. A lost hit signals a risk to verify along the actual pointer path. It cannot prove which click handler would run.
+
+Missing or ambiguous controls and an unobserved hover produce incomplete evidence (exit 1). A measured shift or lost hit is a completed observation. Review it separately from the lab score. With `--profile both` only desktop runs move the pointer. Test touch and keyboard behavior separately.
+
+The [Impeccable hover audit](https://github.com/pbakaus/impeccable/commit/f5e649fd4a80af87e7dcb55c089f30b62cb2565c) inspired this original fixed-point check.
+
 ## Measure an action on a device
 
 Use [interaction_sample.js](../scripts/interaction_sample.js) as a browser DevTools snippet on the inspected page. For a physical device, use an already authorized debugging connection. Record the hardware, browser, build, viewport, motion preference, network, starting state and action. Label desktop emulation explicitly when that is the available environment.

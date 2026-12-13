@@ -100,6 +100,8 @@ For a requested website performance audit or score, use the automated scorecard 
 
 For lag during a tap, click, or keyboard action, [sample the interaction on the affected device](references/browser-audit.md#measure-an-action-on-a-device) and replay it after the change.
 
+When hover can move or cover an adjacent action, [check the original pointer target](references/browser-audit.md#check-a-neighboring-control-on-hover) before, during and after hover.
+
 Keep discretionary polish proportional to the requested outcome and any agreed limit. Finish repairable material defects within scope. If a repair is blocked, complete independent work and identify the remaining limitation.
 
 When a durable record helps a handoff or protects against stale local evidence, use [the review record template](assets/review-template.json). The [checker guide](references/review.md#use-the-optional-checker) shows how to capture file fingerprints and validate the completed record.

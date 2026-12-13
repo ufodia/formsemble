@@ -206,7 +206,13 @@ def args_for_run(argv=None):
     parser.add_argument("--motion-target", help="CSS selector for one visible element on the page")
     parser.add_argument("--motion-ms", type=ranged_number(250, 3000), default=1000,
                         help="duration of the optional requestAnimationFrame sample")
+    parser.add_argument("--hover-pair", nargs=2, metavar=("TRIGGER", "NEIGHBOR"),
+                        help="desktop CSS selectors for a hover trigger and a neighboring control")
+    parser.add_argument("--hover-ms", type=ranged_number(50, 3000), default=350,
+                        help="delay in ms after pointer entry and exit for --hover-pair")
     args = parser.parse_args(argv)
+    if args.hover_pair and (args.profile == "mobile" or not all(s.strip() for s in args.hover_pair)):
+        parser.error("--hover-pair needs two CSS selectors and a desktop profile")
     if args.scorecard and (args.output or args.screenshots):
         parser.error("--scorecard already writes the report and screenshots")
     return args
@@ -269,6 +275,54 @@ def optional_motion(page, args, browser_error):
         ).json_value()
     except browser_error as error:
         return {"status": "measurement_error", "error": str(error).splitlines()[0][:400]}
+
+
+HOVER_READER = """selectors => {
+  function unique(selector) {
+    const matches = document.querySelectorAll(selector);
+    if (matches.length !== 1) throw Error('Each selector must match exactly one control');
+    return matches[0];
+  }
+  const [trigger, neighbor] = selectors.map(unique);
+  if (trigger.contains(neighbor) || neighbor.contains(trigger))
+    throw Error('Select two separate controls');
+  const center = r => [r.x + r.width / 2, r.y + r.height / 2];
+  const start = neighbor.getBoundingClientRect();
+  const aim = center(start);
+  const pointer = center(trigger.getBoundingClientRect());
+  const hits = (el, point) => el.contains(document.elementFromPoint(...point));
+  if (!hits(trigger, pointer) || !hits(neighbor, aim))
+    throw Error('Both centers must be reachable in the initial viewport');
+  return () => {
+    if (unique(selectors[0]) !== trigger || unique(selectors[1]) !== neighbor)
+      throw Error('The selected controls changed during the sample');
+    const {x, y, width, height} = neighbor.getBoundingClientRect();
+    return {x, y, width, height, dx: x - start.x, dy: y - start.y, hit: hits(neighbor, aim),
+            hovered: trigger.matches(':scope:hover'), pointer};
+  };
+}"""
+
+
+def optional_hover(page, args, browser_error):
+    result = {"status": "measurement_error"}
+    try:
+        # Keep the original viewport coordinates. A locator would follow the moving target.
+        page.mouse.move(-1, -1)
+        reader = page.evaluate_handle(HOVER_READER, args.hover_pair)
+        for phase in ("before", "during", "after"):
+            if phase != "before":
+                point = result["before"]["pointer"] if phase == "during" else (-1, -1)
+                page.mouse.move(*point)
+                page.wait_for_timeout(args.hover_ms)
+            state = reader.evaluate("read => read()")
+            result[phase] = state
+            if state["hovered"] != (phase == "during") or (phase == "before" and not state["hit"]):
+                result["error"] = f"Could not establish the {phase} state"
+                return result
+        result["status"] = "ok"
+    except browser_error as error:
+        result["error"] = str(error).splitlines()[0][:400]
+    return result
 
 
 def add_diagnostic(errors, text):
@@ -378,7 +432,10 @@ def record_sample(browser, browser_error, args, profile, index, *, reduced_captu
                 sample["screenshot"] = {"path": str(path.resolve()), "sha256": hashlib.sha256(png).hexdigest()}
             except (browser_error, OSError) as error:
                 add_diagnostic(sample["errors"], error)
-        navigation_changed(sample, page, later_documents)
+        if args.hover_pair and profile == "desktop" and not navigation_changed(sample, page, later_documents):
+            sample["hover"] = optional_hover(page, args, browser_error)
+        if sample["outcome"] == "ok":
+            navigation_changed(sample, page, later_documents)
         return sample
 
 
@@ -398,6 +455,8 @@ def audit(browser_driver, browser_error, args):
         "score_model": SCORE_MODEL,
         "profiles": {},
     }
+    if args.hover_pair:
+        report["settings"].update(hover_pair=args.hover_pair, hover_ms=args.hover_ms)
     with browser_driver.chromium.launch(channel=args.channel) as browser:
         report["browser"] = {
             "engine": "chromium", "channel": args.channel, "version": browser.version,
@@ -427,6 +486,7 @@ def evidence_reference(sample):
             if screenshot else None
         ),
         "rendered_checks": sample.get("page_evidence"),
+        **({"hover": sample["hover"]} if "hover" in sample else {}),
         "diagnostics": sample["errors"],
         "page_errors": sample["page_errors"],
     }
@@ -479,6 +539,12 @@ def scorecard(report, audit_hash, exit_code):
 
 
 def collection_exit_code(report, args):
+    if args.hover_pair:
+        desktop = list(report["profiles"]["desktop"]["samples"])
+        if "reduced_motion_captures" in report:
+            desktop.append(report["reduced_motion_captures"]["desktop"])
+        if any(sample.get("hover", {}).get("status") != "ok" for sample in desktop):
+            return 1
     for profile in report["profiles"].values():
         if profile["lab_score"] is None:
             return 1
