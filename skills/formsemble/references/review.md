@@ -96,7 +96,17 @@ Trigger the toast, banner, or timed instruction through the real interaction. Wi
 
 If the text or action is needed to continue or recover, wait for expiry and try to find and use it from the current state. Keep it available until explicit dismissal or provide a persistent, discoverable equivalent that works without repeating the triggering action. For example, if a failed save briefly explains how to repair a field, confirm that the field also retains the instruction and allows recovery after the toast disappears. Replay the same case after repair.
 
-This browser check was informed by [gstack's transient-feedback review](https://github.com/garrytan/gstack/commit/8e8674724025061f596411e5f610247773702d46).
+### Check the action behind a notification
+
+If a nonmodal message shares space with a persistent action, repeat the interaction at the affected width with realistic wrapping. Inspect the saved or pending state and the action while the message is present, as it fades and after removal. A transparent layer can still intercept taps. Try keyboard focus and activation separately. Respect intentional modal blocking.
+
+For a short browser trace, select the persistent control in DevTools, run [target_watch.js](../scripts/target_watch.js) as a snippet and enter `await watchTarget($0, 5000)`. Trigger the message while recording. Use a connected element in the current document outside shadow trees. The probe follows its center on animation frames for 100–30000 ms without clicking or retaining page content.
+
+- `hit → blocked → hit` means the control or its descendants lost and regained the center point. Inspect the blocking layer and reproduce the action on safe test data. For example, move a two-line preview notice above the sticky Save button and repeat the trace.
+- `outside` means the center left the viewport. `empty` means a zero-size box. If the tab was hidden, the node was replaced or sampling was incomplete, repeat on a stable target in the foreground.
+- `changes[].ms` records sampled transitions from the start. A steady `hit` alone proves neither readability nor successful activation. Sampling can miss changes between frames. Measure performance separately.
+
+These checks draw on [gstack's transient-feedback review](https://github.com/garrytan/gstack/commit/8e8674724025061f596411e5f610247773702d46) and [Impeccable's mobile notification layout](https://github.com/pbakaus/impeccable/commit/19af4c6250e4d993e4e19334eb37c768a2a03749). The browser probe is original.
 
 ## Record the actual evidence
 

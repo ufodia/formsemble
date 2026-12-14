@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><strong>MIT</strong></a>
-  &nbsp;·&nbsp; v1.5.1
+  &nbsp;·&nbsp; v1.5.2
   &nbsp;·&nbsp; Codex and Claude Code formats
   &nbsp;·&nbsp; Python is optional for the design workflow
 </p>
@@ -53,6 +53,7 @@ The [WebGL and motion starter](skills/formsemble/references/web-motion.md) ships
 | Turn an AI prototype into a working feature | [Brief and handoff](skills/formsemble/references/prototype-to-product.md) traces an interaction to a saved record and tests a lost response. |
 | Diagnose slow input | [Interaction sampling](skills/formsemble/references/browser-audit.md#measure-an-action-on-a-device) separates queueing, handler work and estimated time to presentation on an inspected device. |
 | Check adjacent controls | [Hover sampling](skills/formsemble/references/browser-audit.md#check-a-neighboring-control-on-hover) measures movement and checks whether the original pointer location still reaches the intended control. |
+| Investigate a blocked tap | [Watch a persistent control](skills/formsemble/references/review.md#check-the-action-behind-a-notification) while a notification appears and fades. |
 
 ## What makes the workflow distinct
 
@@ -112,6 +113,8 @@ Run from the release root:
 py -3 -B tools\verify_package.py
 py -3 -B -m unittest discover -s tests -v
 ~~~
+
+To include the hover and notification checks, set `$env:FORMSEMBLE_TEST_CHROME='1'` in PowerShell before running the suite. These optional checks use an installed Chrome and Python Playwright with synthetic pages.
 
 On macOS or Linux, use python3 -B with the same script paths. The verifier checks the release inventory and SHA-256 fingerprints. The standard-library test suite exercises the optional evidence checker, local installer, package verifier, and offline Windows bundle generator. Tests do not benchmark model design quality or prove that a documented observation actually occurred.
 

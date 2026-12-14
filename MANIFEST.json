@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "files": [
     {
       "path": ".gitattributes",
@@ -17,7 +17,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f27afe1918ebf353bd0ba5e41d8dbc5038af7ca4ee17b293c9ec6050d536b8c4"
+      "sha256": "6acc8a463a7575b307c242fd2eee60967a4796c8fb66e02f74d5a5964a545f2a"
     },
     {
       "path": "assets/readme-hero.svg",
@@ -157,7 +157,7 @@
     },
     {
       "path": "skills/formsemble/references/review.md",
-      "sha256": "37727a62007705eb91c0281690fc2407093a907dcadd71b0ae6a4c8a08507eb9"
+      "sha256": "387b9cebce321d83ceaa38071bad817e7b8c3a8b1f8c3f75c411806a7d7d825b"
     },
     {
       "path": "skills/formsemble/references/studio-roles.md",
@@ -188,6 +188,10 @@
       "sha256": "e405b8088b04573292fd6b9c4bfdd239a9f0b3759bc25522113a9456099f3de3"
     },
     {
+      "path": "skills/formsemble/scripts/target_watch.js",
+      "sha256": "b6ae56b15a31f79f9f67a1f7b3bab7ede4f9c91177aae1e301b90e3e7dbb41c0"
+    },
+    {
       "path": "tests/test_browser_audit.py",
       "sha256": "a6dbaa37b020d62cad21b44498d874d2771e87a673ceb75170ea66a8dacc205d"
     },
@@ -202,6 +206,10 @@
     {
       "path": "tests/test_score_review.py",
       "sha256": "4825934938df7ae15006285aa0b808dc5a3d2385cda5eecaeb45fbfea59ff841"
+    },
+    {
+      "path": "tests/test_target_watch.py",
+      "sha256": "6cceb92c6b83da762c0285633187f04898e40213f871e069e3bb02ab83e92fac"
     },
     {
       "path": "tests/test_verify_package.py",
