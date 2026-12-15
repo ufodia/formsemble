@@ -1,7 +1,7 @@
 ---
 name: formsemble
 license: MIT
-description: Design, implement, and review digital-product interfaces using rendered evidence. Use for UI fixes, full flows, design systems, AI-assisted web prototypes, editorial or bento layouts, GSAP, Three.js, Canvas, WebGL, accessibility, and browser performance audits. Exclude backend-only tasks and standalone illustration.
+description: Design, implement, and review digital-product interfaces using rendered evidence. Use for UI fixes, full flows, design systems, AI-assisted web prototypes, generative SVG motifs, editorial or bento layouts, GSAP, Three.js, Canvas, WebGL, accessibility, and browser performance audits. Exclude backend-only tasks and unrelated illustration.
 ---
 
 # Formsemble
@@ -80,6 +80,8 @@ For an AI-assisted prototype or a generated full-stack flow, [define a small bui
 
 For an expressive web surface that benefits from motion, pick a runnable recipe from [the WebGL and motion starter](references/web-motion.md). It covers procedural and image WebGL, entrance and interaction feedback, scroll chapters, and shared-element navigation. Start with the project's key interaction and preserve ordinary navigation, content, and controls in the static and reduced-motion paths.
 
+For a family of related brand graphics, use [Print Studio](references/generative-print.md) to vary a shared visual rule, inspect a specific frame and export an editable SVG. Keep product evidence and functional labels separate from generated decoration.
+
 For GSAP or rapid repeated input, [test a reversible transition and its teardown](references/web-motion.md#interrupt-and-reverse-a-transition). For an interactive 3D model, [build a Three.js scene with a Canvas alternative](references/interactive-scenes.md).
 
 Resolve material findings in the representative slice, then extend the agreed grammar across the requested scope. If a necessary check is unavailable, record the gap and continue useful authorized work without treating the slice as verified. Recheck shared components in their affected contexts. Do not stop at the slice when the user asked for the whole flow or product.
@@ -104,7 +106,7 @@ For jumps, shrinking targets or missed inputs, [trace the control and its neighb
 
 When hover can move or cover an adjacent action, [check the original pointer target](references/browser-audit.md#check-a-neighboring-control-on-hover) before, during and after hover.
 
-If a control jumps after input even with a low layout shift score, [measure its movement through the response](references/review.md#trace-a-jump-after-input).
+When a label, instruction or message may be cut off, [test spacing overrides and forced colors](references/text-spacing.md). Distinguish deliberate hidden controls from newly clipped visible content.
 
 Keep discretionary polish proportional to the requested outcome and any agreed limit. Finish repairable material defects within scope. If a repair is blocked, complete independent work and identify the remaining limitation.
 

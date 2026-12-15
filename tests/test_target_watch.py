@@ -23,12 +23,15 @@ class TargetWatchTests(unittest.TestCase):
                 </section>""")
             page.add_script_tag(content=SCRIPT.read_text(encoding="utf-8"))
             button = page.locator("button")
-            scroll = button.evaluate("""el => {
+            scroll = button.evaluate("""async el => {
+              // Start on a presented layout, after the new document begins painting.
+              await new Promise(requestAnimationFrame);
               const result = watchTarget(el, 500);
               window.scrollBy(0, 40);
               el.closest('section').scrollTop = 30;
               return result;
             }""")
+            self.assertEqual(scroll["status"], "ok", scroll)
             peak = scroll["peakMovement"]
             self.assertEqual((peak["dx"], peak["dy"]), (0, -70))
             self.assertEqual(peak["windowScroll"], {"dx": 0, "dy": 40})
@@ -40,6 +43,7 @@ class TargetWatchTests(unittest.TestCase):
               el.style.width = '100px';
               return result;
             }""")
+            self.assertEqual(resize["status"], "ok", resize)
             self.assertEqual(resize["peakMovement"]["dx"], 0)
             self.assertEqual(resize["peakResize"]["dw"], -60)
             self.assertEqual(resize["peakResize"]["dh"], 0)
@@ -48,6 +52,7 @@ class TargetWatchTests(unittest.TestCase):
               document.body.prepend(el);
               return result;
             }""")
+            self.assertEqual(moved["status"], "ok", moved)
             self.assertNotEqual(moved["peakMovement"]["dy"], 0)
             self.assertIsNone(moved["peakMovement"]["ancestorScroll"])
 

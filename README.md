@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><strong>MIT</strong></a>
-  &nbsp;·&nbsp; v1.6.0
+  &nbsp;·&nbsp; v1.7.0
   &nbsp;·&nbsp; Codex and Claude Code formats
   &nbsp;·&nbsp; Python is optional for the design workflow
 </p>
@@ -41,6 +41,8 @@ Use /formsemble in Claude Code. See [more task prompts](examples/prompts.md), in
 | **Check** | What can the available tools actually verify? | Rendered inspection, behavior and accessibility checks where possible, and an honest evidence record |
 
 For work likely to continue, a small project-local design note keeps decisions and corrections available to the next session. It does not store project facts in the installed skill.
+
+Open [Print Studio](skills/formsemble/assets/print-studio.html) locally to explore seeded artwork, scrub a loop and export any frame as a standalone SVG. See [how to adapt a study](skills/formsemble/references/generative-print.md). For interface reviews, the [text spacing probe](skills/formsemble/references/text-spacing.md) compares a component with and without reader spacing overrides and restores the original styles.
 
 When a button jumps after a tap, [trace its hit area](skills/formsemble/references/review.md#trace-a-jump-after-input) through the response. The probe records changes to the center and size separately, along with scroll offsets. An optional [interaction reviewer](agents/ufodia-interaction-reviewer.toml) compares the original behavior with the repair. The [personal installer](docs/personal-install.md) checks and installs the five Ufodia skills and this reviewer from reviewed GitHub revisions.
 

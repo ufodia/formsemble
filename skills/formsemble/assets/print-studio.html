@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Print Studio · Formsemble</title>
+<style>
+* { box-sizing: border-box }
+:root { color: #1e211f; background: #f5f4ee; font: 15px/1.45 system-ui, sans-serif; --line: #d7d7cc }
+body { margin: auto; max-width: 1340px; padding: 0 5vw 36px }
+button,input { font: inherit; color: inherit; cursor: pointer; accent-color:#242825 }
+button { background: none; border: 0; padding: 0 12px; display:inline-flex; gap: 8px; align-items: center; justify-content:center; min-height:44px; font-weight:540 }
+button:hover { background:#e8e8df }
+:focus-visible { outline:3px solid #2f69bb; outline-offset:3px }
+svg { display:block; max-width:100%; height:auto }
+header,.row { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header { padding:21px 0; border-bottom:1px solid var(--line) }
+.brand { display:flex; align-items:center; gap:11px; font-size:19px; letter-spacing:-.6px; font-weight:700 }
+.brand span { font-weight:400; color:#575956; margin-left:6px; padding-left:18px; border-left:1px solid #b9baae }
+#export { color:white; background:#20241f; padding:0 20px; border-radius:5px }
+#export:hover { background:#384a3e }
+main { margin-top:30px; display:grid; grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr); gap:clamp(32px,5vw,84px); align-items:start }
+figure { margin:0; min-width:0 }
+#art { background:#18232a; aspect-ratio:1 }
+#art svg { width:100%; height:auto }
+figcaption { padding:14px 0; color:#5c6059 }
+small,output,figcaption,label.heading { font:12px/1.45 ui-monospace,monospace; font-variant-numeric:tabular-nums }
+small,label.heading { text-transform:uppercase; letter-spacing:1.4px; color:#52564f }
+h1 { margin:0; font:normal clamp(40px,4.5vw,68px)/1.05 Georgia,serif; letter-spacing:-2px }
+fieldset { margin:0; padding:0; border:0; min-width:0 }
+legend { font-weight:540; padding:0; margin:0 0 14px }
+aside { display:grid; gap:22px; min-width:0 }
+section,fieldset { padding-bottom:20px; border-bottom:1px solid var(--line) }
+#studies,#inks { display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+.choice { display:grid; gap:8px; cursor:pointer; font-size:13px; position:relative; min-width:0 }
+.choice input { position:absolute; opacity:0; height:1px; width:1px }
+.choice b { font-weight:500; display:flex; align-items:center; gap:7px }
+.choice b::before { content:""; width:10px; height:10px; flex-shrink:0; border:1px solid currentColor; border-radius:50% }
+.choice :checked ~ b::before { background:currentColor; box-shadow: inset 0 0 0 2px #f5f4ee }
+.choice span { display:block; overflow:hidden; border-radius:3px }
+.choice:hover span,.choice :checked + span { outline:1.5px solid #42453f; outline-offset:3px }
+.choice :focus-visible + span { outline:3px solid #2f69bb; outline-offset:3px }
+#inks span { height:27px; display:flex }
+#inks i { flex:1 }
+#inks i:first-child { flex:1.6 }
+input[type=range] { display:block; width:100%; margin:0; height:32px }
+.steps { display:flex; align-items:center; border:1px solid #bbbeaf; border-radius:5px }
+.steps button { min-width:44px; font-size:20px }
+#seed { width:74px; font:15px ui-monospace,monospace; text-align:center; padding:8px 0; appearance:textfield; background:none; border:0 }
+#seed::-webkit-inner-spin-button { appearance:none }
+.controls { display:grid; gap:13px }
+#play { border:1px solid #a5aa9f; border-radius:5px; min-width:94px }
+#reset { color:#51564f; text-decoration:underline; text-underline-offset:4px }
+@media(max-width:800px){
+  body{max-width:650px;padding:0 20px 30px} header{padding:12px 0} main{grid-template-columns:1fr;gap:14px;margin-top:17px}
+  .brand{font-size:16px;gap:6px}.brand span{display:none}#export{font-size:14px;padding:0 12px} figcaption{font-size:11px}
+  #studies span{max-height:84px}#studies svg{margin-top:calc(42px - 50%)}aside{gap:17px} .choice{font-size:12px}
+}
+@media(forced-colors:active){.choice :checked ~ b::before{outline:3px solid Highlight}button{border:1px solid ButtonText}}
+</style>
+<header>
+  <div class="brand"><svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true"><path d="M-14 0H14M0-14V14M-10-10L10 10M-10 10L10-10" stroke="currentColor" stroke-width="4"/></svg>Formsemble <span>Print Studio</span></div>
+  <button id="export">Export SVG <svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v11m-5-5 5 5 5-5M3 14v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+</header>
+<main>
+  <figure>
+    <div id="art"></div>
+    <figcaption class="row"><span id="edition"></span><span>960 × 960 · SVG</span></figcaption>
+  </figure>
+  <aside aria-label="Print controls">
+    <div class="row"><h1 id="title"></h1><small id="number"></small></div>
+    <fieldset><legend>Study</legend><div id="studies"></div></fieldset>
+    <fieldset><legend>Ink &amp; paper</legend><div id="inks"></div></fieldset>
+    <section class="controls">
+      <div class="row"><label for="seed">Seed</label><div class="steps"><button id="prev" aria-label="Previous seed">−</button><input id="seed" type="number" min="0" max="9999" step="1" inputmode="numeric"><button id="next" aria-label="Next seed">+</button></div></div>
+      <div><div class="row"><label for="density">Density</label><output id="count" for="density"></output></div>
+      <input id="density" type="range" min="24" max="144" step="1"></div>
+      <div><div class="row"><label for="phase">Loop position</label><span id="frame" aria-hidden="true"></span></div>
+      <input id="phase" type="range" min="0" max="359" step="1"></div>
+    </section>
+    <div class="row"><button id="play">Play loop</button><button id="reset">Reset</button></div>
+  </aside>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const studies = ["Orbit", "Strata", "Bloom"];
+const inks = [
+  ["Midnight", "#101e27","#93e7df","#f3eacb","#ff7355"],
+  ["Saffron", "#ffbe38","#9b301a","#5c2517","#fff7d5"],
+  ["Porcelain", "#e7e9e4","#182967","#206bd9","#d04d32"]
+];
+const TAU = Math.PI * 2;
+const {sin,cos} = Math;
+function randomAt(seed) {
+  let state = seed + 1;
+  return () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+const fix = n => +n.toFixed(2);
+
+// Geometry depends only on the recipe. Render a requested frame directly.
+function svgAt({study,ink,seed,density,phase}, preview=false) {
+  const [,paper,a,b,c] = inks[ink];
+  const random = randomAt(seed);
+  const time = phase * TAU / 360;
+  const turn = TAU * random();
+  const slope = random() * 62 - 31;
+  const n = preview ? Math.min(density,42) : density;
+  let lines = "";
+  if (study === 0) {
+    // A tilted ring built of elliptical sections with a slow travelling twist.
+    const twist = 2 + Math.floor(random()*3);
+    for (let i=0; i<n; i++) {
+      const theta = TAU*i/n;
+      const angle = theta + turn;
+      const wave = sin(twist*theta+time);
+      const x = 233*cos(angle);
+      const y = 187*sin(angle) + 32*wave;
+      const rx = 134 + 22*wave;
+      const ry = 89 + 51*cos(theta*2+time);
+      const rotation = angle*360/TAU + 32*sin(theta*2+time);
+      const stroke = i<n*.17 ? c : i<n*.52 ? b : a;
+      lines += `<ellipse cx="0" cy="0" rx="${fix(rx)}" ry="${fix(ry)}" transform="translate(${fix(x)} ${fix(y)}) rotate(${fix(rotation)})" stroke="${stroke}"/>`;
+    }
+  } else if (study === 1) {
+    // Successive profiles share a horizon. Each profile is a continuous curve.
+    const offset = 130*(random()-.5);
+    for (let i=0;i<n;i++) {
+      const d=i/(n-1), level=233+d*395;
+      const height = 100+115*(1+sin(d*4+time))*.5;
+      const x = offset+60*sin(time+d*4+turn);
+      lines+=`<path d="M -382 ${fix(level-335)} C -180 ${fix(level-330)} ${fix(x-146)} ${fix(level-310-height)} ${fix(x)} ${fix(level-310-height)} S 180 ${fix(level-335)} 382 ${fix(level-335)}" stroke="${d<.28?c:d<.63?a:b}"/>`;
+    }
+    lines += `<circle cx="228" cy="-285" r="45" fill="${c}"/>`;
+  } else {
+    const lobes = 4+Math.floor(random()*6);
+    for(let i=0;i<n;i++) {
+      const t=TAU*i/n;
+      const length=302+72*cos(lobes*t+time);
+      const bend=53+34*sin(3*t+turn+time);
+      lines+=`<path transform="rotate(${fix(360*i/n)})" d="M 42 0 Q 158 ${fix(-bend)} ${fix(length)} 0 Q 180 ${fix(bend*1.6)} 42 0" stroke="${cos(lobes*t+time)>.35?a:b}"/>`;
+    }
+    lines+=`<circle r="29" fill="${c}"/>`;
+  }
+  const label = studies[study]+" · "+inks[ink][0]+" · "+seed;
+  const recipe = JSON.stringify({study,ink,seed,density,phase});
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960" ${preview?'aria-hidden="true"':'role="img"'}><title>${label}</title><metadata>${recipe}</metadata><rect width="960" height="960" fill="${paper}"/><g transform="translate(480 480) rotate(${fix(study===1?slope*.28:slope)})" stroke-width="${preview?5:2}" fill="none">${lines}</g></svg>`;
+}
+const defaults = {study:0,ink:0,seed:727,density:104,phase:36};
+let state = {...defaults};
+function readRecipe() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  for (const [key,max] of Object.entries({study:2,ink:2,seed:9999,density:144,phase:359})) {
+    const v = params.get(key);
+    const min = key==="density"?24:0;
+    state[key] = /^\d{1,4}$/.test(v) && +v>=min && +v<=max ? +v : defaults[key];
+  }
+}
+function saveRecipe() {
+  const hash = new URLSearchParams(state).toString();
+  if (location.hash.slice(1)!==hash) {
+    try { history.replaceState(null, "", "#" + hash); } catch { /* Export still contains the recipe. */ }
+  }
+}
+function draw() {
+  $("art").innerHTML=svgAt(state);
+  $("frame").textContent=state.phase+"°";
+  $("phase").value=state.phase;
+  $("phase").setAttribute("aria-valuetext",state.phase+" degrees");
+}
+function choice(group, i, name, swatch) {
+  return `<label class="choice"><input type="radio" name="${group}" value="${i}"><span>${swatch}</span><b>${name}</b></label>`;
+}
+$("studies").innerHTML=studies.map((s,i)=>choice("study",i,s,"")).join("");
+$("inks").innerHTML=inks.map(([name,...colors],i)=>choice("ink",i,name,
+  colors.map(color=>`<i style="background:${color}"></i>`).join(""))).join("");
+function sync(save=true) {
+  $("title").textContent=studies[state.study];
+  $("number").textContent="Nº 0"+(state.study+1)+" / 03";
+  $("edition").textContent=inks[state.ink][0]+" · "+String(state.seed).padStart(4,"0");
+  for (const el of document.querySelectorAll('input[type="radio"]')) el.checked=state[el.name]===+el.value;
+  $("density").value=state.density;
+  $("count").textContent=state.density+" lines";
+  $("seed").value=state.seed;
+  document.querySelectorAll("#studies span").forEach((el,i)=>{
+    el.innerHTML=svgAt({...state,study:i},true);
+  });
+  draw();
+  if (save) saveRecipe();
+}
+let request=null;
+function stop() {
+  if (request===null) return;
+  cancelAnimationFrame(request);
+  request=null;
+  $("play").textContent="Play loop";
+  saveRecipe();
+}
+$("play").onclick=()=>{
+  if (request!==null) return stop();
+  const start=performance.now(), origin=state.phase;
+  $("play").textContent="Pause";
+  function tick(now) {
+    const frame=(origin+Math.floor(Math.max(0,now-start)*.03))%360;
+    if (state.phase!==frame) { state.phase=frame; draw(); }
+    request=requestAnimationFrame(tick);
+  }
+  request=requestAnimationFrame(tick);
+};
+document.addEventListener("visibilitychange",()=>{ if (document.hidden) stop(); });
+window.addEventListener("pagehide",stop);
+window.addEventListener("hashchange",()=>{
+  readRecipe();
+  stop();
+  sync(false);
+});
+document.querySelectorAll('input[type="radio"]').forEach(el=>{
+  el.onchange=()=>{ stop(); state[el.name]=Number(el.value); sync(); };
+});
+$("seed").onchange=event=>{
+  stop();
+  const v=event.target;
+  if(v.value!=="" && v.validity.valid) state.seed=v.valueAsNumber;
+  sync();
+};
+for(const [id,step] of [["prev",-1],["next",1]]) {
+  $(id).onclick=()=>{ stop(); state.seed=(state.seed+step+10000)%10000; sync(); };
+}
+for (const id of ["phase","density"]) {
+  $(id).oninput=()=>{ stop(); state[id]=Number($(id).value); sync(false); };
+  $(id).onchange=saveRecipe;
+}
+$("reset").onclick=()=>{ stop(); state={...defaults}; sync(); };
+$("export").onclick=()=>{
+  stop();
+  const url=URL.createObjectURL(new Blob([svgAt(state)],{type:"image/svg+xml;charset=utf-8"}));
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=[studies[state.study],inks[state.ink][0],state.seed,state.density,state.phase].join("-")+".svg";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+readRecipe();
+sync(false);
+</script>
+</html>
