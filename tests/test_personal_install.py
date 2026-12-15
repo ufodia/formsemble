@@ -76,6 +76,28 @@ class PersonalTests(unittest.TestCase):
             self.assertEqual(self.execute("--apply", raw=raw), 1)
             self.assertFalse(list(self.home.iterdir()))
 
+    def test_git_mode_checks_only_exact_public_main_and_still_verifies_archives(self):
+        answer = b"a" * 40 + b"\trefs/heads/main\n"
+        with patch.object(installer.subprocess, "run", return_value=Mock(stdout=answer)) as git:
+            self.assertEqual(self.execute("--git", "--apply"), 0, self.log)
+            calls = [call.args[0] for call in git.call_args_list]
+            self.assertCountEqual(calls, [
+                ["git", "ls-remote", "--exit-code", "--refs",
+                 f"https://github.com/ufodia/{name}.git", "refs/heads/main"] for name in self.refs
+            ])
+            self.assertTrue(self.reviewer.is_file())
+
+    def test_git_verification_stops_before_writing_on_error_or_ambiguity(self):
+        answer = b"a" * 40 + b"\trefs/heads/main\n"
+        with patch.object(installer.subprocess, "run") as git:
+            for bad in (b"", answer * 2, answer.replace(b"main", b"next"), b"b" + answer[1:]):
+                git.return_value = Mock(stdout=bad)
+                self.assertEqual(self.execute("--git", "--apply"), 1)
+                self.assertFalse(list(self.home.iterdir()))
+            git.side_effect = installer.subprocess.TimeoutExpired("git", 45)
+            self.assertEqual(self.execute("--git", "--apply"), 1)
+            self.assertFalse(list(self.home.iterdir()))
+
     def test_expected_reviewer_must_be_present(self):
         self.refs["formsemble"] = installer.BASELINE["formsemble"]
         self.assertEqual(self.execute("--apply"), 1)

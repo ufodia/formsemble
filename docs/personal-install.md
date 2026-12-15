@@ -1,6 +1,8 @@
 # Install the Ufodia personal skills and interaction reviewer
 
-Use a reviewed copy of `tools/install_personal.py` from [Formsemble](https://github.com/ufodia/formsemble) on each computer. It needs Python 3.9 or later, HTTPS access to the public GitHub API and codeload service, and an ordinary user account. It uses the standard library and requires no token. For Formsemble alone, see the [local installer](../INSTALL.md).
+Use a reviewed copy of `tools/install_personal.py` from [Formsemble](https://github.com/ufodia/formsemble) on each computer. It needs Python 3.9 or later, HTTPS access to GitHub and its codeload service, and an ordinary user account. It uses the standard library and requires no token. For Formsemble alone, see the [local installer](../INSTALL.md).
+
+By default the installer reads the public GitHub API. On systems with Git, add `--git` to each command to verify the same five branch tips with `git ls-remote`. This option works when the anonymous API quota is exhausted. Both methods require the exact reviewed commits. Neither changes the local checkout.
 
 ## Choose the revisions
 

@@ -7,6 +7,7 @@ import json
 import os
 import re
 import stat
+import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -119,9 +120,25 @@ def matches(path, expected):
             and all(matches(path / name, value) for name, value in expected.items()))
 
 
-def plan(home, name, sha, previous):
+def matches_main(name, sha, use_git):
+    if use_git:
+        url = f"https://github.com/ufodia/{name}.git"
+        # Query a single public ref without cloning, updating a checkout or prompting.
+        try:
+            response = subprocess.run(
+                ["git", "ls-remote", "--exit-code", "--refs", url, "refs/heads/main"],
+                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}, stdin=subprocess.DEVNULL,
+                capture_output=True, timeout=45, check=True,
+            )
+        except subprocess.SubprocessError as exc:
+            raise ValueError(f"Git could not verify ufodia/{name} main") from exc
+        return response.stdout.splitlines() == [f"{sha}\trefs/heads/main".encode()]
     main = json.loads(fetch(f"https://api.github.com/repos/ufodia/{name}/git/ref/heads/main", 65536))
-    if main.get("ref") != "refs/heads/main" or main.get("object", {}).get("sha") != sha:
+    return main.get("ref") == "refs/heads/main" and main.get("object", {}).get("sha") == sha
+
+
+def plan(home, name, sha, previous, use_git=False):
+    if not matches_main(name, sha, use_git):
         raise ValueError(f"Pin differs from ufodia/{name} main. Review main before updating the pins")
     skill, agent = package(name, sha)
     targets = [(home / ".agents" / "skills" / name, skill)]
@@ -207,6 +224,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refs", required=True, help="JSON file of reviewed main revisions, or - for stdin")
     parser.add_argument("--previous", help="JSON pins of the previously installed release")
+    parser.add_argument("--git", action="store_true", help="check public main revisions with git ls-remote")
     parser.add_argument("--apply", action="store_true", help="install after all checks pass")
     args = parser.parse_args(argv)
     home = Path.home()
@@ -214,7 +232,7 @@ def main(argv=None):
         refs = pins(args.refs)
         previous = pins(args.previous) if args.previous else BASELINE
         with ThreadPoolExecutor(max_workers=5) as pool:
-            plans = pool.map(lambda name: plan(home, name, refs[name], previous[name]), BASELINE)
+            plans = pool.map(lambda name: plan(home, name, refs[name], previous[name], args.git), BASELINE)
             changes = [item for batch in plans for item in batch]
         for name, sha in refs.items():
             print(f"Verified ufodia/{name} main {sha}")

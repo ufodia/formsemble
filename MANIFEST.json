@@ -41,7 +41,7 @@
     },
     {
       "path": "docs/personal-install.md",
-      "sha256": "2d4be50d33af2fcc27a50a756bb3deda9b6f7e8361408adf4038d23621c31f90"
+      "sha256": "9d797240b2e17c8966759e7c034aa96df371db2d4e4e9b6b57ab0e2f315cc829"
     },
     {
       "path": "examples/project-record.md",
@@ -229,7 +229,7 @@
     },
     {
       "path": "tests/test_personal_install.py",
-      "sha256": "1c189f98b185e9bdeec80dcd84c7e48887d976ad8f7d14ccb81161de47099d75"
+      "sha256": "b7308ab19e1025b668d97bdf71de173aa22c883dd9314862998d1dbecfb3e9f3"
     },
     {
       "path": "tests/test_print_studio.py",
@@ -261,7 +261,7 @@
     },
     {
       "path": "tools/install_personal.py",
-      "sha256": "57e93039396e375af72bc2b311ec29d2a04e6abed51d13b7aea15bcc296171b8"
+      "sha256": "626d51bd4881547402bf855633e96ba7fa3b815ec857e6e337db34ca2007de6c"
     },
     {
       "path": "tools/install_skill.py",
