@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "files": [
     {
       "path": ".gitattributes",
@@ -17,7 +17,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "6acc8a463a7575b307c242fd2eee60967a4796c8fb66e02f74d5a5964a545f2a"
+      "sha256": "2ac258d3c70c8e2e9d2f547a485d8586961902f675a858ddd7a748f538632a0c"
     },
     {
       "path": "assets/readme-hero.svg",
@@ -49,7 +49,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "fccf9eee26f20d6a6f897113634f0ad897c8c88cc943aec7f8719013bd742522"
+      "sha256": "6143d9c6365bc2f1fe6a5c233b5c44679364d5a7835059931e87ab52c9dc6963"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -157,7 +157,7 @@
     },
     {
       "path": "skills/formsemble/references/review.md",
-      "sha256": "387b9cebce321d83ceaa38071bad817e7b8c3a8b1f8c3f75c411806a7d7d825b"
+      "sha256": "d522a0a7b237aa4fd8c506bf54fdf623a35f2541b5c6acd42a248886434e696a"
     },
     {
       "path": "skills/formsemble/references/studio-roles.md",
@@ -189,7 +189,7 @@
     },
     {
       "path": "skills/formsemble/scripts/target_watch.js",
-      "sha256": "b6ae56b15a31f79f9f67a1f7b3bab7ede4f9c91177aae1e301b90e3e7dbb41c0"
+      "sha256": "333975a072bd2c4afc167028095b55c65aa18f65760db76632ba794dab974654"
     },
     {
       "path": "tests/test_browser_audit.py",
@@ -209,7 +209,7 @@
     },
     {
       "path": "tests/test_target_watch.py",
-      "sha256": "6cceb92c6b83da762c0285633187f04898e40213f871e069e3bb02ab83e92fac"
+      "sha256": "9dd1019e9cdcbc6998c8f48f0ccc88e80a084343ba73f905fef061a0e4bd8dee"
     },
     {
       "path": "tests/test_verify_package.py",

@@ -9,6 +9,78 @@ SCRIPT = Path(__file__).resolve().parents[1] / "skills/formsemble/scripts/target
 
 @unittest.skipUnless(os.environ.get("FORMSEMBLE_TEST_CHROME") == "1", "opt-in local Chrome test")
 class TargetWatchTests(unittest.TestCase):
+    def test_validation_moves_the_button_without_losing_its_current_center(self):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            page = browser.new_page(offline=True, viewport={"width": 390, "height": 780})
+            for reserve in (False, True):
+                with self.subTest(reserve=reserve):
+                    page.set_content("""<!doctype html><div></div>
+                        <button style="width:160px;height:44px">Submit</button>""")
+                    page.add_script_tag(content=SCRIPT.read_text(encoding="utf-8"))
+                    page.evaluate("""reserve => {
+                      const button = document.querySelector("button");
+                      const notice = document.querySelector("div");
+                      if (reserve) notice.style.height = "64px";
+                      button.onclick = () => {
+                        window.trace = watchTarget(button, 650);
+                        notice.style.height = "64px";
+                        notice.textContent = "Missing name";
+                      };
+                    }""", reserve)
+                    page.locator("button").click()
+                    result = page.evaluate("() => window.trace")
+                    self.assertEqual(result["status"], "ok")
+                    self.assertEqual([item["state"] for item in result["changes"]], ["hit"])
+                    self.assertEqual(result["peakMovement"]["dy"], 0 if reserve else 64)
+                    self.assertEqual(result["peakMovement"]["originalHit"], reserve)
+                    if reserve:
+                        self.assertEqual(result["layoutShifts"], [])
+                    else:
+                        self.assertTrue(any(row["hadRecentInput"] and row["targetListed"]
+                                            for row in result["layoutShifts"]))
+            unsupported = page.evaluate("""() => {
+              window.PerformanceObserver = undefined;
+              return watchTarget(document.querySelector("button"), 250);
+            }""")
+            self.assertIsNone(unsupported["layoutShifts"])
+            self.assertEqual(unsupported["peakMovement"]["dy"], 0)
+
+    def test_nested_shadow_button_and_slotted_label(self):
+        from playwright.sync_api import Error, sync_playwright
+
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            page = browser.new_page(offline=True)
+            page.set_content('<!doctype html><x-panel></x-panel><aside hidden style="position:fixed;inset:0"></aside>')
+            page.add_script_tag(content=SCRIPT.read_text(encoding="utf-8"))
+            result = page.evaluate("""async () => {
+              const panel = document.querySelector("x-panel").attachShadow({mode: "open"});
+              panel.innerHTML = '<x-save><span>Save</span></x-save>';
+              const root = panel.querySelector("x-save").attachShadow({mode: "open"});
+              root.innerHTML = '<button><slot></slot></button><div hidden style="position:fixed;inset:0"></div>';
+              const button = root.querySelector("button");
+              const next = () => new Promise(resolve => requestAnimationFrame(resolve));
+              const pending = watchTarget(button);
+              for (const layer of [root.querySelector("div"), document.querySelector("aside")]) {
+                layer.hidden = false;
+                await next();
+                layer.hidden = true;
+                await next();
+              }
+              panel.host.remove();
+              return pending;
+            }""")
+            self.assertEqual(result["status"], "detached")
+            self.assertEqual([row["state"] for row in result["changes"]],
+                             ["hit", "blocked", "hit", "blocked", "hit"])
+            with self.assertRaisesRegex(Error, "TypeError: Select"):
+                page.evaluate("""() => {
+                  const root = document.body.appendChild(document.createElement("div")).attachShadow({mode: "closed"});
+                  const nested = root.appendChild(document.createElement("div")).attachShadow({mode: "open"});
+                  return watchTarget(nested.appendChild(document.createElement("button")), 200);
+                }""")
+
     def test_transparent_overlay_and_moving_control(self):
         from playwright.sync_api import sync_playwright
 

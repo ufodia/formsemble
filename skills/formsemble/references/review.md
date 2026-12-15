@@ -100,13 +100,22 @@ If the text or action is needed to continue or recover, wait for expiry and try 
 
 If a nonmodal message shares space with a persistent action, repeat the interaction at the affected width with realistic wrapping. Inspect the saved or pending state and the action while the message is present, as it fades and after removal. A transparent layer can still intercept taps. Try keyboard focus and activation separately. Respect intentional modal blocking.
 
-For a short browser trace, select the persistent control in DevTools, run [target_watch.js](../scripts/target_watch.js) as a snippet and enter `await watchTarget($0, 5000)`. Trigger the message while recording. Use a connected element in the current document outside shadow trees. The probe follows its center on animation frames for 100–30000 ms without clicking or retaining page content.
+For a short browser trace, select the persistent control in DevTools, run [target_watch.js](../scripts/target_watch.js) as a snippet and enter `await watchTarget($0, 5000)`. Trigger the message while recording. Select a connected element in the current document or an open shadow tree supporting point queries. The probe follows its center on animation frames for 100–30000 ms without clicking or retaining page content.
 
 - `hit → blocked → hit` means the control or its descendants lost and regained the center point. Inspect the blocking layer and reproduce the action on safe test data. For example, move a two-line preview notice above the sticky Save button and repeat the trace.
 - `outside` means the center left the viewport. `empty` means a zero-size box. If the tab was hidden, the node was replaced or sampling was incomplete, repeat on a stable target in the foreground.
 - `changes[].ms` records sampled transitions from the start. A steady `hit` alone proves neither readability nor successful activation. Sampling can miss changes between frames. Measure performance separately.
 
-These checks draw on [gstack's transient-feedback review](https://github.com/garrytan/gstack/commit/8e8674724025061f596411e5f610247773702d46) and [Impeccable's mobile notification layout](https://github.com/pbakaus/impeccable/commit/19af4c6250e4d993e4e19334eb37c768a2a03749). The browser probe is original.
+For web components, select the actual control. A label projected into its slot can receive the pointer on its behalf. A layer outside the host can still block it. Closed shadow roots are unsupported. These checks draw on [gstack's transient-feedback review](https://github.com/garrytan/gstack/commit/8e8674724025061f596411e5f610247773702d46) and Impeccable's [notification layout](https://github.com/pbakaus/impeccable/commit/19af4c6250e4d993e4e19334eb37c768a2a03749) and [slotted controls](https://github.com/pbakaus/impeccable/commit/829aa9780f9f0e0e5df3e34245f1d0feb9d5a2bc). The probe is original.
+
+### Trace a jump after input
+
+If validation or a delayed reply moves an action, start the same probe **before** the input. Hold viewport and scroll position steady. Capture the control and the content above it through the response. Match the relevant device, cache, network and CPU conditions on replay.
+
+- `peakMovement` gives the first largest displacement from the initial center (`dx`, `dy` in CSS pixels and `ms` since recording began). `originalHit` checks the old point at that instant. Without an initial hit the measurement is null. Scrolling and transforms can move a control independently of layout shifts.
+- `layoutShifts` lists page events in the sample. Null means measurement unavailable. An empty list means no entries were observed. `targetListed` checks whether the browser named this exact node among its limited attributions. It cannot identify the cause. Keep entries with `hadRecentInput` separate from [CLS](https://web.dev/articles/cls). Never add these raw values to the lab score.
+
+For example, a validation message pushes Submit down 64 px. The current center stays reachable but the original point now misses. Inspect what resized, reserve space if appropriate and repeat with long content. Verify the action as well as the trace. This procedure was informed by [Matthew Blode's post-input checks](https://github.com/mblode/agent-skills/commit/63e973e12d9bac2f69f10a7cda2bec2fbd399c5a).
 
 ## Record the actual evidence
 

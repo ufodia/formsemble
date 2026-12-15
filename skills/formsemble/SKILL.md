@@ -102,6 +102,8 @@ For lag during a tap, click, or keyboard action, [sample the interaction on the 
 
 When hover can move or cover an adjacent action, [check the original pointer target](references/browser-audit.md#check-a-neighboring-control-on-hover) before, during and after hover.
 
+If a control jumps after input even with a low layout shift score, [measure its movement through the response](references/review.md#trace-a-jump-after-input).
+
 Keep discretionary polish proportional to the requested outcome and any agreed limit. Finish repairable material defects within scope. If a repair is blocked, complete independent work and identify the remaining limitation.
 
 When a durable record helps a handoff or protects against stale local evidence, use [the review record template](assets/review-template.json). The [checker guide](references/review.md#use-the-optional-checker) shows how to capture file fingerprints and validate the completed record.

@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><strong>MIT</strong></a>
-  &nbsp;·&nbsp; v1.5.2
+  &nbsp;·&nbsp; v1.5.3
   &nbsp;·&nbsp; Codex and Claude Code formats
   &nbsp;·&nbsp; Python is optional for the design workflow
 </p>
@@ -54,6 +54,7 @@ The [WebGL and motion starter](skills/formsemble/references/web-motion.md) ships
 | Diagnose slow input | [Interaction sampling](skills/formsemble/references/browser-audit.md#measure-an-action-on-a-device) separates queueing, handler work and estimated time to presentation on an inspected device. |
 | Check adjacent controls | [Hover sampling](skills/formsemble/references/browser-audit.md#check-a-neighboring-control-on-hover) measures movement and checks whether the original pointer location still reaches the intended control. |
 | Investigate a blocked tap | [Watch a persistent control](skills/formsemble/references/review.md#check-the-action-behind-a-notification) while a notification appears and fades. |
+| Reproduce a jumping button | [Trace displacement after input](skills/formsemble/references/review.md#trace-a-jump-after-input) and check whether the original point still reaches the control. |
 
 ## What makes the workflow distinct
 
