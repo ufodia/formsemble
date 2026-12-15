@@ -9,6 +9,48 @@ SCRIPT = Path(__file__).resolve().parents[1] / "skills/formsemble/scripts/target
 
 @unittest.skipUnless(os.environ.get("FORMSEMBLE_TEST_CHROME") == "1", "opt-in local Chrome test")
 class TargetWatchTests(unittest.TestCase):
+    def test_distinguish_scroll_from_resize_and_changed_scroll_context(self):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            page = browser.new_page(offline=True, viewport={"width": 390, "height": 780})
+            page.set_content("""<!doctype html>
+                <body style="height:1800px;padding-top:150px">
+                <section style="overflow:auto;height:300px;text-align:center">
+                  <div style="height:800px;padding-top:100px">
+                    <button style="width:160px;height:44px">Open</button>
+                  </div>
+                </section>""")
+            page.add_script_tag(content=SCRIPT.read_text(encoding="utf-8"))
+            button = page.locator("button")
+            scroll = button.evaluate("""el => {
+              const result = watchTarget(el, 500);
+              window.scrollBy(0, 40);
+              el.closest('section').scrollTop = 30;
+              return result;
+            }""")
+            peak = scroll["peakMovement"]
+            self.assertEqual((peak["dx"], peak["dy"]), (0, -70))
+            self.assertEqual(peak["windowScroll"], {"dx": 0, "dy": 40})
+            self.assertEqual(peak["ancestorScroll"], {"dx": 0, "dy": 30})
+            self.assertFalse(peak["originalHit"])
+            self.assertIsNone(scroll["peakResize"])
+            resize = button.evaluate("""el => {
+              const result = watchTarget(el, 500);
+              el.style.width = '100px';
+              return result;
+            }""")
+            self.assertEqual(resize["peakMovement"]["dx"], 0)
+            self.assertEqual(resize["peakResize"]["dw"], -60)
+            self.assertEqual(resize["peakResize"]["dh"], 0)
+            moved = button.evaluate("""el => {
+              const result = watchTarget(el, 500);
+              document.body.prepend(el);
+              return result;
+            }""")
+            self.assertNotEqual(moved["peakMovement"]["dy"], 0)
+            self.assertIsNone(moved["peakMovement"]["ancestorScroll"])
+
     def test_validation_moves_the_button_without_losing_its_current_center(self):
         from playwright.sync_api import sync_playwright
 

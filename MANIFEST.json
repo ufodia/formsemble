@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.5.3",
+  "version": "1.6.0",
   "files": [
     {
       "path": ".gitattributes",
@@ -17,7 +17,11 @@
     },
     {
       "path": "README.md",
-      "sha256": "2ac258d3c70c8e2e9d2f547a485d8586961902f675a858ddd7a748f538632a0c"
+      "sha256": "8230d45905a9222fe719b2f6806178242faf08d9950ceb817263843785aad1c4"
+    },
+    {
+      "path": "agents/ufodia-interaction-reviewer.toml",
+      "sha256": "339ad41d0ee1c20899473af86969f43973b4576bdbd895108f358ff49d15cbb6"
     },
     {
       "path": "assets/readme-hero.svg",
@@ -36,6 +40,10 @@
       "sha256": "3ff6fbd5b9899bd4d0fc35302b5b84a1d3e47a30a483c22f30ad97e7304e9cca"
     },
     {
+      "path": "docs/personal-install.md",
+      "sha256": "2d4be50d33af2fcc27a50a756bb3deda9b6f7e8361408adf4038d23621c31f90"
+    },
+    {
       "path": "examples/project-record.md",
       "sha256": "68ff5586591d8d7628c6945945721505907c2c6e01873f22d2e5176688cf1fc0"
     },
@@ -49,7 +57,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "6143d9c6365bc2f1fe6a5c233b5c44679364d5a7835059931e87ab52c9dc6963"
+      "sha256": "ecea68c9dd5b1d5661d6b413c61e844d9234515e07e49d6fd3848675b682a064"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -157,7 +165,7 @@
     },
     {
       "path": "skills/formsemble/references/review.md",
-      "sha256": "d522a0a7b237aa4fd8c506bf54fdf623a35f2541b5c6acd42a248886434e696a"
+      "sha256": "e746874d68d7abdc0d6457c0c1336771112b7c47855388f01a8b72104515e2c0"
     },
     {
       "path": "skills/formsemble/references/studio-roles.md",
@@ -189,7 +197,7 @@
     },
     {
       "path": "skills/formsemble/scripts/target_watch.js",
-      "sha256": "333975a072bd2c4afc167028095b55c65aa18f65760db76632ba794dab974654"
+      "sha256": "0bf2b59cc31f34371cbba8772ee341bca5f4e53898658bc105c911cbb127b517"
     },
     {
       "path": "tests/test_browser_audit.py",
@@ -204,12 +212,16 @@
       "sha256": "6113a0072a87f816b773314991eaf40b44c2415fa7c5546e858ff5549f5f6f1e"
     },
     {
+      "path": "tests/test_personal_install.py",
+      "sha256": "1c189f98b185e9bdeec80dcd84c7e48887d976ad8f7d14ccb81161de47099d75"
+    },
+    {
       "path": "tests/test_score_review.py",
       "sha256": "4825934938df7ae15006285aa0b808dc5a3d2385cda5eecaeb45fbfea59ff841"
     },
     {
       "path": "tests/test_target_watch.py",
-      "sha256": "9dd1019e9cdcbc6998c8f48f0ccc88e80a084343ba73f905fef061a0e4bd8dee"
+      "sha256": "1ae1b5a5aa116e22754bd14c76d676236184b479e01e4a4d817653820d5e3c33"
     },
     {
       "path": "tests/test_verify_package.py",
@@ -222,6 +234,10 @@
     {
       "path": "tools/build_windows_bundle.py",
       "sha256": "2f0bd9ce6d54ff24881430f7042f4b4191cdbe47e81dc81d416a800915d42eb3"
+    },
+    {
+      "path": "tools/install_personal.py",
+      "sha256": "57e93039396e375af72bc2b311ec29d2a04e6abed51d13b7aea15bcc296171b8"
     },
     {
       "path": "tools/install_skill.py",

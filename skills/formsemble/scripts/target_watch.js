@@ -28,6 +28,26 @@ function watchTarget(element, durationMs = 5000) {
     return false;
   }
 
+  // Keep references only in memory while sampling. Scroll offsets are CSS pixels.
+  function scrollParents() {
+    const parents = [];
+    let node = element;
+    while (node) {
+      node = node.assignedSlot || node.parentElement || node.getRootNode().host;
+      if (node && node !== document.scrollingElement) parents.push(node);
+    }
+    return parents;
+  }
+
+  function scrollSnapshot() {
+    const parents = scrollParents();
+    return {
+      parents, x: window.scrollX, y: window.scrollY,
+      innerX: parents.reduce((sum, parent) => sum + parent.scrollLeft, 0),
+      innerY: parents.reduce((sum, parent) => sum + parent.scrollTop, 0),
+    };
+  }
+
   if (!(element instanceof Element) || !connected()) {
     throw new TypeError("Select a connected element in this document or a supported open shadow tree.");
   }
@@ -40,6 +60,7 @@ function watchTarget(element, durationMs = 5000) {
     const changes = [];
     let origin;
     let peakMovement = null;
+    let peakResize = null;
     let layoutShifts = null;
     let observer;
     function record(entries) {
@@ -74,7 +95,7 @@ function watchTarget(element, durationMs = 5000) {
         record(observer.takeRecords());
         observer.disconnect();
       }
-      resolve({ status, samples, elapsedMs: performance.now() - start, changes, peakMovement, layoutShifts });
+      resolve({ status, samples, elapsedMs: performance.now() - start, changes, peakMovement, peakResize, layoutShifts });
     }
 
     function interrupted() {
@@ -94,12 +115,26 @@ function watchTarget(element, durationMs = 5000) {
       else state = hits(cx, cy) ? "hit" : "blocked";
       // A moving control can own its new center throughout a jump.
       const ms = performance.now() - start;
-      if (!samples && state === "hit") origin = [cx, cy];
+      if (!samples && state === "hit") origin = { cx, cy, width, height, scroll: scrollSnapshot() };
       if (origin && state !== "empty") {
-        const dx = cx - origin[0];
-        const dy = cy - origin[1];
+        const dx = cx - origin.cx;
+        const dy = cy - origin.cy;
+        const dw = width - origin.width;
+        const dh = height - origin.height;
+        // A centered control can shrink without its center moving at all.
+        if (Math.hypot(dw, dh) > (peakResize ? Math.hypot(peakResize.dw, peakResize.dh) : 0)) {
+          peakResize = { dw, dh, ms };
+        }
         if (!peakMovement || Math.hypot(dx, dy) > Math.hypot(peakMovement.dx, peakMovement.dy)) {
-          peakMovement = { dx, dy, ms, originalHit: hits(...origin) };
+          const first = origin.scroll;
+          const now = scrollSnapshot();
+          const sameParents = first.parents.length === now.parents.length &&
+            first.parents.every((parent, i) => parent === now.parents[i]);
+          peakMovement = {
+            dx, dy, dw, dh, ms, originalHit: hits(origin.cx, origin.cy),
+            windowScroll: { dx: now.x - first.x, dy: now.y - first.y },
+            ancestorScroll: sameParents ? { dx: now.innerX - first.innerX, dy: now.innerY - first.innerY } : null,
+          };
         }
       }
       samples++;

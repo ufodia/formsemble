@@ -100,6 +100,8 @@ For a requested website performance audit or score, use the automated scorecard 
 
 For lag during a tap, click, or keyboard action, [sample the interaction on the affected device](references/browser-audit.md#measure-an-action-on-a-device) and replay it after the change.
 
+For jumps, shrinking targets or missed inputs, [trace the control and its neighbor](references/review.md#trace-a-jump-after-input). Verify that the same check catches the original failure and passes after the repair. If independent review is useful and available, the optional `ufodia-interaction-reviewer` can run this comparison.
+
 When hover can move or cover an adjacent action, [check the original pointer target](references/browser-audit.md#check-a-neighboring-control-on-hover) before, during and after hover.
 
 If a control jumps after input even with a low layout shift score, [measure its movement through the response](references/review.md#trace-a-jump-after-input).
