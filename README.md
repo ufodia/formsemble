@@ -1,11 +1,31 @@
 <p align="center">
-  <img src="assets/readme-hero.svg" alt="Formsemble traces a user's need through product understanding, screen decisions, a working flow, and visible evidence." width="100%" />
+  <img src="assets/studio.svg" width="100%" alt="Formsemble tracks a Save button as validation appears, then checks that the repaired button still receives a tap at the original point.">
 </p>
 
 <p align="center">
-  <strong>A portable design skill for AI coding assistants.</strong><br />
-  <sub>Understand the product. Shape the interface. Check what actually changed.</sub>
+  <a href="https://ufodia.github.io/formsemble/">Visual walkthrough</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#try-a-web-workflow">Web examples</a> ·
+  <a href="skills/formsemble/references/generative-print.md">Print Studio</a> ·
+  <a href="skills/formsemble/references/browser-audit.md">Browser checks</a> ·
+  <a href="#verify-the-release">Verify the release</a>
 </p>
+
+# Formsemble
+
+**When validation appears, does the next tap still hit Save?**
+
+Formsemble helps AI coding assistants design and build interfaces, then check the result in a browser. Its reusable instructions and optional local tools cover a single interaction, a complete flow or a new visual direction.
+
+In a sample form, a validation message pushes **Save** away from the user’s finger. Reserve space for the message and replay the interaction. **The original tap should still reach Save**, with the error readable and the form data intact.
+
+```text
+$formsemble Reproduce the jump when Save triggers validation. Trace the
+tap target before and after a focused fix. Check keyboard access, mobile
+and desktop, then show which interactions you actually tested.
+```
+
+After cloning, open [site/index.html](site/index.html) in your browser for the local walkthrough.
 
 <p align="center">
   <a href="LICENSE"><strong>MIT</strong></a>
@@ -14,13 +34,9 @@
   &nbsp;·&nbsp; Python is optional for the design workflow
 </p>
 
-Formsemble is for people using an AI coding assistant to change an existing product interface without losing the product's real behavior. It connects product understanding, UX, visual direction, content, implementation, and evidence-based review in one adaptable workflow.
-
-It is a set of reusable instructions and optional local tools—not a UI framework, component library, or claim of automatic design quality.
-
 ## Start with one real task
 
-Install the skill, then describe the product and the outcome you need. Formsemble scales its process to the request: a narrow fix should stay narrow; a full journey should be implemented and checked as a full journey.
+For a larger change, describe the product, the outcome and the behavior you need to preserve.
 
 ~~~text
 $formsemble Improve the equipment-return flow. First inspect the current user,
@@ -29,7 +45,7 @@ integration. Implement the requested flow and its relevant error and empty
 states, then report which checks were actually performed.
 ~~~
 
-Use /formsemble in Claude Code. See [more task prompts](examples/prompts.md), including audit-only, direction-only, and corrected-product cases.
+Use `/formsemble` in Claude Code. See [more task prompts](examples/prompts.md), including audit-only, direction-only, and corrected-product cases.
 
 ## One thread from need to proof
 
@@ -44,7 +60,7 @@ For work likely to continue, a small project-local design note keeps decisions a
 
 Open [Print Studio](skills/formsemble/assets/print-studio.html) locally to explore seeded artwork, scrub a loop and export any frame as a standalone SVG. See [how to adapt a study](skills/formsemble/references/generative-print.md). For interface reviews, the [text spacing probe](skills/formsemble/references/text-spacing.md) compares a component with and without reader spacing overrides and restores the original styles.
 
-When a button jumps after a tap, [trace its hit area](skills/formsemble/references/review.md#trace-a-jump-after-input) through the response. The probe records changes to the center and size separately, along with scroll offsets. An optional [interaction reviewer](agents/ufodia-interaction-reviewer.toml) compares the original behavior with the repair. The [personal installer](docs/personal-install.md) checks and installs the five Ufodia skills and this reviewer from reviewed GitHub revisions.
+When a button jumps after a tap, [trace its hit area](skills/formsemble/references/review.md#trace-a-jump-after-input) through the response. The probe records changes to the center and size separately, along with scroll offsets. An optional [interaction reviewer](agents/ufodia-interaction-reviewer.toml) compares the original behavior with the repair. The [personal installer](docs/personal-install.md) checks and installs the Ufodia skills listed in its guide and this reviewer from reviewed GitHub revisions.
 
 The [WebGL and motion starter](skills/formsemble/references/web-motion.md) ships runnable procedural and image scenes, scroll chapters, and a shared-element page transition with ordinary links. The [browser scorecard](skills/formsemble/references/browser-audit.md) collects repeatable lab measurements and desktop, mobile, and reduced-motion captures. Add observations from a rendered-evidence review to calculate a separate weighted design rating.
 

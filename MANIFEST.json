@@ -8,6 +8,10 @@
       "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c"
     },
     {
+      "path": ".github/workflows/visual-guide.yml",
+      "sha256": "9c2c3104453bca143dd6c46dbb090c50d9db7dcc7db07c8ca4d21c1b42a4ba53"
+    },
+    {
       "path": "INSTALL.md",
       "sha256": "45f3447e107e3814b253ff53f5fcd7f9737cbf8f4ae58869c11285375470769d"
     },
@@ -17,7 +21,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "7d54d032e8964ab6faa5016c577bfce2511de37da681542434b198821520c8a3"
+      "sha256": "0d0ecccb413cb1eb5c239ee190c2189fbcc01e36e38280992f38e3b88bf092d7"
     },
     {
       "path": "agents/ufodia-interaction-reviewer.toml",
@@ -26,6 +30,10 @@
     {
       "path": "assets/readme-hero.svg",
       "sha256": "7c3458a0e2c81436605e441af8c87a8960369f66250df7b72692fa90c9f145fc"
+    },
+    {
+      "path": "assets/studio.svg",
+      "sha256": "f9160825ca0a1205a2f3ac6fc9029bbc7f2bdb3d88978cdfd35cb0f12f79d665"
     },
     {
       "path": "docs/EVALUATION.md",
@@ -50,6 +58,14 @@
     {
       "path": "examples/prompts.md",
       "sha256": "891843a793747c67e820235219fc6eaf776e04711e1493715397830085299ff3"
+    },
+    {
+      "path": "site/index.html",
+      "sha256": "4e516fd1a33dcae08dc9dba040ba07104cc149ac04b4a1aa882e0209c9281d33"
+    },
+    {
+      "path": "site/sitemap.xml",
+      "sha256": "98995216bd1f005784f224a7801bf4401b6ea7d03c3c4aa085f4e71fc51bbac2"
     },
     {
       "path": "skills/formsemble/LICENSE",
