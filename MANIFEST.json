@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "files": [
     {
       "path": ".gitattributes",
@@ -21,7 +21,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "0d0ecccb413cb1eb5c239ee190c2189fbcc01e36e38280992f38e3b88bf092d7"
+      "sha256": "f12b4e71a5847a2c8e947ce7617d122eab4bdd6a751de9936e8905e85e7320f5"
     },
     {
       "path": "agents/ufodia-interaction-reviewer.toml",
@@ -73,7 +73,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "cb1b4759ecc6683e7d25c6bd2f32a2a068ddde5c1c6c7d7bec6f1181814b7ceb"
+      "sha256": "e284bb9b77ca1591a8cc8fc1b326eaa6a2fb3186aff6a70f37ee5b6fe14693fe"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -109,7 +109,7 @@
     },
     {
       "path": "skills/formsemble/assets/motion-starter/motion.js",
-      "sha256": "a5eea30271b31074b6293829f0b9ce22690eca1a28aeda986726a31591d63ffe"
+      "sha256": "eebefa5c62813a8a5fa39ad4ea65aebbfc2004dc30925604aae8f5f59cc6cad1"
     },
     {
       "path": "skills/formsemble/assets/motion-starter/story.html",
@@ -117,7 +117,7 @@
     },
     {
       "path": "skills/formsemble/assets/motion-starter/styles.css",
-      "sha256": "738870381bdecc2a25e6a44463a1a81becd4b1b8f372a845d30d095ebf7510e7"
+      "sha256": "f2b60d2f485c520fa6fd405d2cc330cb4adb100ff317458bab0fb8cb29be459e"
     },
     {
       "path": "skills/formsemble/assets/motion-starter/transitions.css",
@@ -205,7 +205,7 @@
     },
     {
       "path": "skills/formsemble/references/web-motion.md",
-      "sha256": "760f1da586f107a08689e26051f907499e3348d8420af42487b3abbeb4245dde"
+      "sha256": "7f738c01d84b6c83f28169120ecdbc7d4b160ee7ac7de59f12a50e44ed26442b"
     },
     {
       "path": "skills/formsemble/scripts/browser_audit.py",
@@ -242,6 +242,10 @@
     {
       "path": "tests/test_install_skill.py",
       "sha256": "6113a0072a87f816b773314991eaf40b44c2415fa7c5546e858ff5549f5f6f1e"
+    },
+    {
+      "path": "tests/test_motion_starter.py",
+      "sha256": "5dcc6cf5463c663f4b7fd9f02b0142c4c6df2b8f27a162fdfea773f31f476497"
     },
     {
       "path": "tests/test_personal_install.py",

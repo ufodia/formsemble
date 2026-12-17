@@ -18,6 +18,18 @@ Use `py -3` if that is the host's Python command. The example has no JavaScript 
 | [image.html](../assets/motion-starter/image.html) | DOM-backed WebGL image plane and a shared-element route transition | Keep the source image, dimensions, and alternative text. Use an appropriately licensed same-origin or CORS-enabled image. |
 | [story.html](../assets/motion-starter/story.html) | Native-scroll chapters with one progress value driving a WebGL highlight and a visual progress cue | Put the complete explanation in HTML. Scope the sticky scene and progress to the relevant section. |
 
+### Keep slow scenes usable
+
+The three examples ask the browser to decline WebGL when it reports a major performance caveat. If it declines, the existing artwork and links still work. If a running scene stalls, the starter measures visible animation callbacks before clamping the simulation clock.
+
+1. Four consecutive gaps above 90 ms halve each drawing dimension. The canvas keeps its CSS size and draws about one quarter as many pixels.
+2. Four more consecutive slow gaps at that resolution stop rendering and reveal the artwork underneath. The chapter layout stays in place. If the pause button had focus, the caption receives it. The scene stays static for this mount.
+3. A timely callback, pause, visibility change or motion preference change breaks the streak. Test resuming after a long pause. Confirm that the first callback back starts a fresh sample.
+
+These thresholds belong to this decorative example. Callback gaps can reflect other work on the page. Compare the same section, scroll position and device before changing a real scene's resolution. Recheck the image, the next chapter link, keyboard focus and reduced motion. A steady callback rate after switching to a poster does not measure shader speed.
+
+The independent implementation draws on [Meng To's scene profiling guidance](https://github.com/MengTo/Skills/blob/30252786b11773f8249648198b13e3a5cdf2c408/agent-skills/game-development/optimize-threejs-games/SKILL.md) and [React Three Fiber's adaptive performance examples](https://github.com/pmndrs/react-three-fiber/blob/d23a8b4b6415ba8df3516a37d379c076c5343e28/docs/advanced/scaling-performance.mdx). The starter uses native browser APIs.
+
 ### Shared-element handoff
 
 Open **Follow the drainage** in the field guide and activate **View the drainage map**. The thumbnail and the destination media have the same unique `view-transition-name` in [transitions.css](../assets/motion-starter/transitions.css). Both documents opt into cross-document transitions. The browser runs the handoff on a supported same-origin navigation and the same link works without that enhancement. Keep direct URLs, Back, modified link activation, and direct keyboard navigation working. If multiple thumbnails share a destination role, assign the shared name to the actual departing and arriving pair only.

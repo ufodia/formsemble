@@ -80,7 +80,10 @@ function compile(gl, type, source) {
 }
 
 function createRenderer(canvas, image) {
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" });
+  const gl = canvas.getContext("webgl2", {
+    alpha: false, antialias: false, depth: false, powerPreference: "low-power",
+    failIfMajorPerformanceCaveat: true,
+  });
   if (!gl) return null;
   const program = gl.createProgram();
   if (!program) return null;
@@ -159,6 +162,8 @@ function mountTerrain(figure) {
   let renderer;
   let frame;
   let lastTime;
+  let slowFrames = 0;
+  let resolution = 1;
   let elapsed = 0;
   let scrollPosition = 0;
   let chapterStops = [];
@@ -172,17 +177,35 @@ function mountTerrain(figure) {
     if (!renderer || !width || !height || ((image || story) && motionPreference.matches)) return;
     if (story && (!visible || document.hidden || suspended)) return;
     // Bound both density and total raster work irrespective of the display DPR.
-    const ratio = Math.min(devicePixelRatio, 1.5, Math.sqrt(500000 / (width * height)));
+    const ratio = resolution * Math.min(devicePixelRatio, 1.5, Math.sqrt(500000 / (width * height)));
     const storyPosition = story && !motionPreference.matches ? scrollPosition : -1;
     renderer.draw(Math.max(1, Math.floor(width * ratio)), Math.max(1, Math.floor(height * ratio)), elapsed, scrollPosition, storyPosition);
   }
 
   function loop(timestamp) {
-    if (motionPreference.matches) {
+    if (motionPreference.matches || !visible || document.hidden || suspended || paused || !renderer) {
       update();
       return;
     }
-    if (lastTime !== undefined) elapsed += Math.min(timestamp - lastTime, 50) / 1000;
+    // Evaluate actual callback gaps before clamping the simulation clock.
+    // One bad frame (or returning from a pause) shouldn't change the picture.
+    const gap = lastTime === undefined ? 0 : timestamp - lastTime;
+    slowFrames = gap > 90 && width > 0 && height > 0 ? slowFrames + 1 : 0;
+    if (slowFrames >= 4) {
+      slowFrames = 0;
+      if (resolution === 1) {
+        resolution = 0.5;
+      } else {
+        // Stay on the underlying artwork for this mount. Retrying on each
+        // resize or preference change would repeatedly stall the page.
+        resolution = 0;
+        renderer.dispose();
+        renderer = null;
+        update();
+        return;
+      }
+    }
+    elapsed += Math.min(gap, 50) / 1000;
     lastTime = timestamp;
     draw();
     frame = requestAnimationFrame(loop);
@@ -223,8 +246,10 @@ function mountTerrain(figure) {
     cancelAnimationFrame(frame);
     frame = undefined;
     lastTime = undefined;
+    slowFrames = 0;
 
     const reduced = motionPreference.matches;
+    figure.toggleAttribute("data-still-layout", resolution === 0 && !reduced);
     const animate = Boolean(renderer && !reduced && !paused && visible && !document.hidden && !suspended);
     figure.dataset.webglState = renderer && !((image || story) && reduced) ? "ready" : "fallback";
     figure.dataset.motionState = reduced ? "reduced" : paused ? "paused" : animate ? "running" : "static";
@@ -257,7 +282,7 @@ function mountTerrain(figure) {
   function initialize() {
     try {
       const imageAvailable = !image || image.naturalWidth;
-      const useWebGL = imageAvailable && !(motionPreference.matches && (image || story));
+      const useWebGL = resolution > 0 && imageAvailable && !(motionPreference.matches && (image || story));
       renderer = useWebGL ? createRenderer(canvas, image) : null;
     } catch {
       renderer = null;

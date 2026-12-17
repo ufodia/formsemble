@@ -78,7 +78,7 @@ Implement real controls, navigation, and feedback using the existing stack and c
 
 For an AI-assisted prototype or a generated full-stack flow, [define a small build brief and verify the handoff](references/prototype-to-product.md). Follow one action through the real data path before extending it.
 
-For an expressive web surface that benefits from motion, pick a runnable recipe from [the WebGL and motion starter](references/web-motion.md). It covers procedural and image WebGL, entrance and interaction feedback, scroll chapters, and shared-element navigation. Start with the project's key interaction and preserve ordinary navigation, content, and controls in the static and reduced-motion paths.
+For an expressive web surface that benefits from motion, pick a runnable recipe from [the WebGL and motion starter](references/web-motion.md). It covers procedural and image WebGL, entrance and interaction feedback, scroll chapters, and shared-element navigation. For persistent stalls, [test a lower drawing resolution and a static fallback](references/web-motion.md#keep-slow-scenes-usable). Preserve navigation, focus and reading position in the static and reduced-motion paths.
 
 For a family of related brand graphics, use [Print Studio](references/generative-print.md) to vary a shared visual rule, inspect a specific frame and export an editable SVG. Keep product evidence and functional labels separate from generated decoration.
 

@@ -29,7 +29,7 @@ After cloning, open [site/index.html](site/index.html) in your browser for the l
 
 <p align="center">
   <a href="LICENSE"><strong>MIT</strong></a>
-  &nbsp;·&nbsp; v1.7.0
+  &nbsp;·&nbsp; v1.8.0
   &nbsp;·&nbsp; Codex and Claude Code formats
   &nbsp;·&nbsp; Python is optional for the design workflow
 </p>
@@ -62,7 +62,9 @@ Open [Print Studio](skills/formsemble/assets/print-studio.html) locally to explo
 
 When a button jumps after a tap, [trace its hit area](skills/formsemble/references/review.md#trace-a-jump-after-input) through the response. The probe records changes to the center and size separately, along with scroll offsets. An optional [interaction reviewer](agents/ufodia-interaction-reviewer.toml) compares the original behavior with the repair. The [personal installer](docs/personal-install.md) checks and installs the Ufodia skills listed in its guide and this reviewer from reviewed GitHub revisions.
 
-The [WebGL and motion starter](skills/formsemble/references/web-motion.md) ships runnable procedural and image scenes, scroll chapters, and a shared-element page transition with ordinary links. The [browser scorecard](skills/formsemble/references/browser-audit.md) collects repeatable lab measurements and desktop, mobile, and reduced-motion captures. Add observations from a rendered-evidence review to calculate a separate weighted design rating.
+The [WebGL and motion starter](skills/formsemble/references/web-motion.md) ships runnable procedural and image scenes, scroll chapters, and a shared-element page transition with ordinary links. [When frames keep stalling](skills/formsemble/references/web-motion.md#keep-slow-scenes-usable), the examples lower the drawing resolution, then switch to still artwork if needed. Chapter links and keyboard navigation stay available.
+
+The [browser scorecard](skills/formsemble/references/browser-audit.md) collects repeatable lab measurements and desktop, mobile, and reduced-motion captures. Add observations from a rendered-evidence review to calculate a separate weighted design rating.
 
 ## Try a web workflow
 
@@ -135,7 +137,7 @@ py -3 -B tools\verify_package.py
 py -3 -B -m unittest discover -s tests -v
 ~~~
 
-To include the hover and notification checks, set `$env:FORMSEMBLE_TEST_CHROME='1'` in PowerShell before running the suite. These optional checks use an installed Chrome and Python Playwright with synthetic pages.
+To include the browser checks, set `$env:FORMSEMBLE_TEST_CHROME='1'` in PowerShell before running the suite. These checks use an installed Chrome and Python Playwright. The motion test uses the starter with a simulated clock and graphics driver to repeat slow frames at mobile and desktop widths.
 
 On macOS or Linux, use python3 -B with the same script paths. The verifier checks the release inventory and SHA-256 fingerprints. The standard-library test suite exercises the optional evidence checker, local installer, package verifier, and offline Windows bundle generator. Tests do not benchmark model design quality or prove that a documented observation actually occurred.
 
