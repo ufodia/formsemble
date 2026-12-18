@@ -9,6 +9,106 @@ SCRIPT = Path(__file__).resolve().parents[1] / "skills/formsemble/scripts/target
 
 @unittest.skipUnless(os.environ.get("FORMSEMBLE_TEST_CHROME") == "1", "opt-in local Chrome test")
 class TargetWatchTests(unittest.TestCase):
+    def test_opacity_timing_with_and_without_reduced_motion(self):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            for width, reduced in ((390, False), (390, True), (1366, False), (1366, True)):
+                with self.subTest(width=width, reduced=reduced):
+                    page = browser.new_page(offline=True, viewport={"width": width, "height": 780},
+                                            reduced_motion="reduce" if reduced else "no-preference")
+                    page.set_content("""<!doctype html>
+                        <style>
+                          button { width:100px; height:44px; transition:opacity 240ms ease-out }
+                          button.busy { opacity:.35 }
+                          @media(prefers-reduced-motion:reduce) { button { transition:none } }
+                        </style><button>Save</button>""")
+                    page.add_script_tag(content=SCRIPT.read_text(encoding="utf-8"))
+                    result = page.get_by_role("button").evaluate("""async el => {
+                      await new Promise(requestAnimationFrame);
+                      const trace = watchTarget(el, 450, {motion:true});
+                      el.classList.add("busy");
+                      return trace;
+                    }""")
+                    self.assertEqual(result["status"], "ok", result)
+                    self.assertEqual(page.locator("button").evaluate("el => getComputedStyle(el).opacity"), "0.35")
+                    self.assertEqual([row["state"] for row in result["changes"]], ["hit"])
+                    self.assertEqual((result["peakMovement"]["dx"], result["peakMovement"]["dy"]), (0, 0))
+                    self.assertIsNone(result["peakResize"])
+                    motion = result["motion"]
+                    self.assertEqual(motion["status"], "ok", motion)
+                    self.assertIs(motion["reducedMotion"], reduced)
+                    self.assertFalse(motion["truncated"])
+                    self.assertEqual(len(motion["effects"]), 0 if reduced else 1, motion)
+                    if not reduced:
+                        effect = motion["effects"][0]
+                        self.assertEqual(effect["kind"], "transition")
+                        self.assertAlmostEqual(effect["durationMs"], 240)
+                        self.assertEqual(effect["easing"], "ease-out")
+                    page.close()
+
+    def test_motion_scope_privacy_and_unsupported_browser(self):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            page = browser.new_page(offline=True)
+            page.set_content("""<!doctype html>
+                <style>
+                  @keyframes privatePulse {
+                    from { opacity:.5; --note:privateValue }
+                    to { opacity:1; --note:privateOther }
+                  }
+                  button { animation:privatePulse 2s 50ms infinite }
+                  span { animation:privatePulse 3s infinite }
+                </style><button id="privateID"><span>privateText</span></button>""")
+            page.add_script_tag(content=SCRIPT.read_text(encoding="utf-8"))
+            button = page.get_by_role("button")
+            result = button.evaluate("el => watchTarget(el, 300, {motion:true})")
+            self.assertNotIn("private", str(result))
+            effects = result["motion"]["effects"]
+            self.assertEqual(len(effects), 1, effects)
+            self.assertEqual(effects[0]["kind"], "animation")
+            self.assertAlmostEqual(effects[0]["durationMs"], 2000)
+            self.assertAlmostEqual(effects[0]["delayMs"], 50)
+            unavailable = button.evaluate("""async el => {
+              await new Promise(requestAnimationFrame);
+              Element.prototype.getAnimations = undefined;
+              return watchTarget(el, 800, {motion:true});
+            }""")
+            self.assertEqual(unavailable["status"], "ok", unavailable)
+            self.assertEqual(unavailable["motion"]["status"], "unsupported")
+            self.assertTrue(unavailable["peakMovement"]["originalHit"])
+
+    def test_motion_caps_and_read_failure_leave_geometry_available(self):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            page = browser.new_page(offline=True)
+            page.set_content("<button>Review</button>")
+            page.add_script_tag(content=SCRIPT.read_text(encoding="utf-8"))
+            button = page.locator("button")
+            result = button.evaluate("""el => {
+              const frames = Array.from({length: 12}, (_, i) => ({opacity:i/12, easing:'ease-in'}));
+              for (let i = 0; i < 25; i++) el.animate(frames, 1500).pause();
+              return watchTarget(el, 350, {motion:true});
+            }""")
+            motion = result["motion"]
+            self.assertTrue(motion["truncated"])
+            self.assertEqual(len(motion["effects"]), 24)
+            first = motion["effects"][0]
+            self.assertEqual(first["kind"], "web")
+            self.assertEqual(first["playState"], "paused")
+            self.assertTrue(first["moreSegments"])
+            self.assertEqual(first["segmentEasings"], ["ease-in"] * 8)
+            failed = button.evaluate("""async el => {
+              await new Promise(requestAnimationFrame);
+              el.getAnimations = () => { throw new Error('Unavailable'); };
+              return watchTarget(el, 800, {motion:true});
+            }""")
+            self.assertEqual(failed["motion"]["status"], "incomplete")
+            self.assertEqual(failed["status"], "ok")
+            self.assertTrue(failed["peakMovement"]["originalHit"])
+
     def test_distinguish_scroll_from_resize_and_changed_scroll_context(self):
         from playwright.sync_api import sync_playwright
 
@@ -161,5 +261,6 @@ class TargetWatchTests(unittest.TestCase):
             page.locator("button").evaluate("el => el.removeAttribute('style')")
             stable = page.locator("button").evaluate("el => watchTarget(el, 500)")
             self.assertEqual(stable["status"], "ok")
+            self.assertNotIn("motion", stable)
             self.assertEqual([row["state"] for row in stable["changes"]], ["hit"])
             self.assertGreater(stable["samples"], 1)

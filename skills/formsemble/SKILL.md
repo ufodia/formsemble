@@ -104,6 +104,8 @@ For lag during a tap, click, or keyboard action, [sample the interaction on the 
 
 For jumps, shrinking targets or missed inputs, [trace the control and its neighbor](references/review.md#trace-a-jump-after-input). Verify that the same check catches the original failure and passes after the repair. If independent review is useful and available, the optional `ufodia-interaction-reviewer` can run this comparison.
 
+When comparing feedback on a stationary control, [sample its animation timings](references/review.md#compare-motion-on-a-control) during the same action with each motion preference.
+
 When hover can move or cover an adjacent action, [check the original pointer target](references/browser-audit.md#check-a-neighboring-control-on-hover) before, during and after hover.
 
 When a label, instruction or message may be cut off, [test spacing overrides and forced colors](references/text-spacing.md). Distinguish deliberate hidden controls from newly clipped visible content.

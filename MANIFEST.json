@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "files": [
     {
       "path": ".gitattributes",
@@ -21,7 +21,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f12b4e71a5847a2c8e947ce7617d122eab4bdd6a751de9936e8905e85e7320f5"
+      "sha256": "8697fcf020a1443537fff88354ffeb3c790c59096d70821cfc3763da0003dbef"
     },
     {
       "path": "agents/ufodia-interaction-reviewer.toml",
@@ -61,7 +61,7 @@
     },
     {
       "path": "site/index.html",
-      "sha256": "4e516fd1a33dcae08dc9dba040ba07104cc149ac04b4a1aa882e0209c9281d33"
+      "sha256": "4c216212d86a1e55be69098f759225e34ca967b7d66df5f24e7a85385471535f"
     },
     {
       "path": "site/sitemap.xml",
@@ -73,7 +73,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "e284bb9b77ca1591a8cc8fc1b326eaa6a2fb3186aff6a70f37ee5b6fe14693fe"
+      "sha256": "07b686eb673e63c6ad16e627a635f89ae8bdd617bb346557f035a8aa9d197b9c"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -189,7 +189,7 @@
     },
     {
       "path": "skills/formsemble/references/review.md",
-      "sha256": "e746874d68d7abdc0d6457c0c1336771112b7c47855388f01a8b72104515e2c0"
+      "sha256": "ebab9aed8d14daa9ab2a8ab002a9eddec64113d087ef10cf1d5d1d2f086fce1e"
     },
     {
       "path": "skills/formsemble/references/studio-roles.md",
@@ -225,7 +225,7 @@
     },
     {
       "path": "skills/formsemble/scripts/target_watch.js",
-      "sha256": "0bf2b59cc31f34371cbba8772ee341bca5f4e53898658bc105c911cbb127b517"
+      "sha256": "65a2a1275cb96cb84969948f3d25d64bfb200fce4c755fa6a8979f50b1c4a158"
     },
     {
       "path": "skills/formsemble/scripts/text_spacing.js",
@@ -261,7 +261,7 @@
     },
     {
       "path": "tests/test_target_watch.py",
-      "sha256": "5e96a27b572eda9e8dae2ced4645b759f330888e27c621a07e15062555b47d34"
+      "sha256": "0756c1ee0d9bbcf9a95797bf6d2b624d85c72a723f912652927167558efd906c"
     },
     {
       "path": "tests/test_text_spacing.py",

@@ -108,6 +108,16 @@ For a short browser trace, select the persistent control in DevTools, run [targe
 
 For web components, select the actual control. A label projected into its slot can receive the pointer on its behalf. A layer outside the host can still block it. Closed shadow roots are unsupported. These checks draw on [gstack's transient-feedback review](https://github.com/garrytan/gstack/commit/8e8674724025061f596411e5f610247773702d46) and Impeccable's [notification layout](https://github.com/pbakaus/impeccable/commit/19af4c6250e4d993e4e19334eb37c768a2a03749) and [slotted controls](https://github.com/pbakaus/impeccable/commit/829aa9780f9f0e0e5df3e34245f1d0feb9d5a2bc). The probe is original.
 
+### Compare motion on a control
+
+A Save button can fade for 240 ms while its center, size and hit state stay constant. Select the button in DevTools, load [target_watch.js](../scripts/target_watch.js) and start `await watchTarget($0, 3000, { motion: true })` just before triggering feedback. Repeat under reduced motion with the same initial state, viewport and input. For a comparison across products, keep the task fixed and record any states you could not reach.
+
+- Check the overall status and `motion.status`. Treat `unsupported`, `incomplete` or `truncated: true` as gaps. `reducedMotion` records the preference at the start. Verify the final feedback and keyboard focus independently.
+- Each entry in `motion.effects` describes one CSS transition, CSS animation or Web Animations object when first observed, including effects already present. Compare `playState`, `durationMs` per iteration, `delayMs`, effect `easing` and the first eight `segmentEasings`. Check `moreSegments` for omissions. Null indicates unavailable or unsupported values. These settings cannot establish elapsed playback or whether a transition completed.
+- The sample covers at most 24 animation objects directly on the selected element. An empty list can miss brief effects between frames, descendants, pseudo-elements, direct script updates and canvas drawing. Check these separately. In the offline opacity test an ordinary transition reports 240 ms and ease-out. Under reduced motion the same action produces no transition and still reaches its final state.
+
+The comparison follows the measurement approach in [Emil Kowalski's UI Research](https://github.com/emilkowalski/skills/blob/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/ui-research/SKILL.md) (MIT). The sampler is an independent implementation using [Element.getAnimations](https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations) and [effect timing](https://developer.mozilla.org/en-US/docs/Web/API/AnimationEffect/getTiming).
+
 ### Trace a jump after input
 
 If validation or a delayed reply moves an action, start the same probe **before** the input. Hold viewport and scroll position steady. Capture the control and the content above it through the response. Match the relevant device, cache, network and CPU conditions on replay.

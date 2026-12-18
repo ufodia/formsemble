@@ -29,7 +29,7 @@ After cloning, open [site/index.html](site/index.html) in your browser for the l
 
 <p align="center">
   <a href="LICENSE"><strong>MIT</strong></a>
-  &nbsp;·&nbsp; v1.8.0
+  &nbsp;·&nbsp; v1.9.0
   &nbsp;·&nbsp; Codex and Claude Code formats
   &nbsp;·&nbsp; Python is optional for the design workflow
 </p>
@@ -74,6 +74,7 @@ The [browser scorecard](skills/formsemble/references/browser-audit.md) collects 
 | Explain spatial data | [Rising water](skills/formsemble/references/interactive-scenes.md) renders the same terrain in Three.js and Canvas 2D with a keyboard-accessible water level. |
 | Turn an AI prototype into a working feature | [Brief and handoff](skills/formsemble/references/prototype-to-product.md) traces an interaction to a saved record and tests a lost response. |
 | Diagnose slow input | [Interaction sampling](skills/formsemble/references/browser-audit.md#measure-an-action-on-a-device) separates queueing, handler work and estimated time to presentation on an inspected device. |
+| Compare control motion | [Trace animation timing](skills/formsemble/references/review.md#compare-motion-on-a-control) with `await watchTarget($0, 3000, { motion: true })`. Compare duration and easing under normal and reduced motion even when the button stays in place. |
 | Check adjacent controls | [Hover sampling](skills/formsemble/references/browser-audit.md#check-a-neighboring-control-on-hover) measures movement and checks whether the original pointer location still reaches the intended control. |
 | Investigate a blocked tap | [Watch a persistent control](skills/formsemble/references/review.md#check-the-action-behind-a-notification) while a notification appears and fades. |
 | Reproduce a jumping button | [Trace displacement after input](skills/formsemble/references/review.md#trace-a-jump-after-input) and check whether the original point still reaches the control. |

@@ -1,6 +1,7 @@
 // In DevTools, select a persistent control, run this snippet, then call
 // await watchTarget($0, 5000) and perform the interaction under review.
-function watchTarget(element, durationMs = 5000) {
+// For target-only animation timings pass { motion: true } as a third argument.
+function watchTarget(element, durationMs = 5000, options = {}) {
   function connected() {
     let root = element.getRootNode();
     while (root instanceof ShadowRoot && root.mode === "open" && root.elementFromPoint) {
@@ -55,6 +56,52 @@ function watchTarget(element, durationMs = 5000) {
     throw new RangeError("Choose a duration from 100 to 30000 ms.");
   }
 
+  // Keep the ordinary geometry probe free of animation queries. Capture each
+  // animation object once, including effects already present on the first frame.
+  const motion = options?.motion === true ? {
+    status: typeof element.getAnimations === "function" ? "ok" : "unsupported",
+    reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+    effects: [], truncated: false,
+  } : null;
+  const seenEffects = motion && new WeakSet();
+  const msOrNull = value => Number.isFinite(value) ? value : null;
+  function easing(value) {
+    // Timing curves only. Never retain keyframe properties or animation names.
+    return typeof value === "string" && value.length <= 160 &&
+      /^(?:linear|ease(?:-in-out|-in|-out)?|step-(?:start|end)|(?:cubic-bezier|linear)\([-+.,%0-9 eE]+\)|steps\(\d+(?:, (?:jump-)?(?:start|end|both|none))?\))$/.test(value)
+      ? value : null;
+  }
+  function sampleEffects(ms) {
+    if (motion.status !== "ok" || motion.truncated) return;
+    try {
+      for (const animation of element.getAnimations()) {
+        if (seenEffects.has(animation)) continue;
+        const effect = animation.effect;
+        if (!effect || effect.target !== element || effect.pseudoElement) continue;
+        if (motion.effects.length >= 24) {
+          motion.truncated = true;
+          return;
+        }
+        const timing = effect.getTiming();
+        // A CSS animation can have linear effect timing and eased segments.
+        const frames = effect.getKeyframes();
+        const segments = Math.max(0, frames.length - 1);
+        const curves = frames.slice(0, Math.min(8, segments)).map(frame => easing(frame.easing));
+        const kind = typeof CSSTransition !== "undefined" && animation instanceof CSSTransition
+          ? "transition" : typeof CSSAnimation !== "undefined" && animation instanceof CSSAnimation
+          ? "animation" : "web";
+        motion.effects.push({
+          kind, firstSeenMs: ms, playState: animation.playState, durationMs: msOrNull(timing.duration),
+          delayMs: msOrNull(timing.delay), easing: easing(timing.easing),
+          segmentEasings: curves, moreSegments: segments > 8,
+        });
+        seenEffects.add(animation);
+      }
+    } catch {
+      motion.status = "incomplete";
+    }
+  }
+
   return new Promise(resolve => {
     const start = performance.now();
     const changes = [];
@@ -95,7 +142,12 @@ function watchTarget(element, durationMs = 5000) {
         record(observer.takeRecords());
         observer.disconnect();
       }
-      resolve({ status, samples, elapsedMs: performance.now() - start, changes, peakMovement, peakResize, layoutShifts });
+      const result = { status, samples, elapsedMs: performance.now() - start, changes, peakMovement, peakResize, layoutShifts };
+      if (motion) {
+        if (status !== "ok" && motion.status === "ok") motion.status = "incomplete";
+        result.motion = motion;
+      }
+      resolve(result);
     }
 
     function interrupted() {
@@ -115,6 +167,7 @@ function watchTarget(element, durationMs = 5000) {
       else state = hits(cx, cy) ? "hit" : "blocked";
       // A moving control can own its new center throughout a jump.
       const ms = performance.now() - start;
+      if (motion) sampleEffects(ms);
       if (!samples && state === "hit") origin = { cx, cy, width, height, scroll: scrollSnapshot() };
       if (origin && state !== "empty") {
         const dx = cx - origin.cx;
