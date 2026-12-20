@@ -44,6 +44,14 @@ def safe_relative(value):
 
 
 def verify(root):
+    # Use the same path spelling on both sides of the containment check,
+    # including when Windows expands a short TEMP path. Keep member paths
+    # unresolved until their individual link checks have run.
+    if root.is_symlink():
+        raise ValueError("Release root must not be a symbolic link")
+    root = root.resolve(strict=True)
+    if not root.is_dir():
+        raise ValueError("Release root is not a directory")
     errors = []
     manifest_path = root / "MANIFEST.json"
     if manifest_path.is_symlink():
@@ -100,10 +108,7 @@ def main(argv=None):
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args(argv)
     try:
-        root = args.root.resolve(strict=True)
-        if not root.is_dir():
-            raise ValueError("Release root is not a directory")
-        result = verify(root)
+        result = verify(args.root)
     except (OSError, ValueError, RuntimeError) as exc:
         result = {"valid": False, "errors": [str(exc)]}
     print(json.dumps(result, indent=2))

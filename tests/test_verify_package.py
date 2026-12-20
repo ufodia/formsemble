@@ -32,7 +32,16 @@ class VerifyPackageTests(unittest.TestCase):
         (self.root / "MANIFEST.json").write_text(json.dumps(self.manifest), encoding="utf-8")
 
     def test_current_inventory_passes(self):
-        self.assertTrue(VERIFY.verify(self.root)["valid"])
+        result = VERIFY.verify(self.root)
+        self.assertTrue(result["valid"], result["errors"])
+
+    def test_equivalent_root_spellings_have_the_same_inventory(self):
+        # Windows TEMP can use a short alias. A parent segment reproduces the
+        # mismatch between a supplied root and a resolved member on every OS.
+        nested = self.root / "nested"
+        nested.mkdir()
+        result = VERIFY.verify(nested / "..")
+        self.assertTrue(result["valid"], result["errors"])
 
     def test_changed_and_missing_files_fail(self):
         (self.root / "content.txt").write_text("Changed", encoding="utf-8")
@@ -44,7 +53,8 @@ class VerifyPackageTests(unittest.TestCase):
         cache = self.root / "__pycache__"
         cache.mkdir()
         (cache / "fixture.pyc").write_bytes(b"synthetic cache")
-        self.assertTrue(VERIFY.verify(self.root)["valid"])
+        result = VERIFY.verify(self.root)
+        self.assertTrue(result["valid"], result["errors"])
         (self.root / "unexpected.txt").write_text("Extra", encoding="utf-8")
         self.assertFalse(VERIFY.verify(self.root)["valid"])
 

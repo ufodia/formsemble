@@ -281,11 +281,11 @@
     },
     {
       "path": "tests/test_text_spacing.py",
-      "sha256": "0f86be36a69c7547bc4892ae465854aa6faeedb0f70ec662457872090526ea80"
+      "sha256": "88476759f774e50994d4e7b33e5f60b0457e54f2ba789d72376410808bc49b8a"
     },
     {
       "path": "tests/test_verify_package.py",
-      "sha256": "e8c81b3e42752056d80c675935a39ce75d1b9c7640461f368ce39ce165fe4c8a"
+      "sha256": "a093d9f9d33b82d4a18dc1cc11c43847089aa52b26dab85515215baa81892e13"
     },
     {
       "path": "tests/test_windows_bundle.py",
@@ -305,7 +305,7 @@
     },
     {
       "path": "tools/verify_package.py",
-      "sha256": "261389f68ea9531a119249675bb9693fbc8d4d9fb379ee492747d7989dffa138"
+      "sha256": "811c44e676cfb5dc9fbe1ba29091fc84f2a6e7d90fd4bcedc1495f007eeda385"
     }
   ]
 }

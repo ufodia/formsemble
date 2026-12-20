@@ -30,14 +30,22 @@ class TextSpacingTests(unittest.TestCase):
             body { height: 2000px }
             main { margin-top: 600px; max-height: 100px; overflow: auto }
             section { height: 250px }
-            p { margin: 0; font: 20px/20px monospace; overflow: hidden }
+            /* Allow for platform font descenders while retaining a 4px
+               difference from the probe's 1.5 line height (30px). */
+            p { margin: 0; font: 20px/26px monospace; overflow: hidden }
           </style>
           <main><section>
-            <p style="height:22px">Private message</p>
+            <p style="height:26px">Private message</p>
             <p style="height:10px">Previously clipped</p>
             <p>Wrapping at 320 CSS pixels should be fine</p>
             <button>Next</button>
           </section></main>""")
+        boxes = page.locator("p").evaluate_all(
+            "ps => ps.map(p => [p.clientHeight, p.scrollHeight])"
+        )
+        self.assertEqual([scroll > height + 1 for height, scroll in boxes],
+                         [False, True, False], boxes)
+        self.assertGreater(boxes[2][0], 26, "the control must actually wrap")
         page.locator("button").focus()
         page.evaluate("window.scrollTo(0, 530); document.querySelector('main').scrollTop = 26")
         view = """() => [scrollY, document.querySelector('main').scrollTop,
