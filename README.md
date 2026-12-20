@@ -29,7 +29,7 @@ After cloning, open [site/index.html](site/index.html) in your browser for the l
 
 <p align="center">
   <a href="LICENSE"><strong>MIT</strong></a>
-  &nbsp;·&nbsp; v1.9.0
+  &nbsp;·&nbsp; v1.10.0
   &nbsp;·&nbsp; Codex and Claude Code formats
   &nbsp;·&nbsp; Python is optional for the design workflow
 </p>
@@ -64,7 +64,7 @@ When a button jumps after a tap, [trace its hit area](skills/formsemble/referenc
 
 The [WebGL and motion starter](skills/formsemble/references/web-motion.md) ships runnable procedural and image scenes, scroll chapters, and a shared-element page transition with ordinary links. [When frames keep stalling](skills/formsemble/references/web-motion.md#keep-slow-scenes-usable), the examples lower the drawing resolution, then switch to still artwork if needed. Chapter links and keyboard navigation stay available.
 
-The [browser scorecard](skills/formsemble/references/browser-audit.md) collects repeatable lab measurements and desktop, mobile, and reduced-motion captures. Add observations from a rendered-evidence review to calculate a separate weighted design rating.
+The [browser scorecard](skills/formsemble/references/browser-audit.md) collects repeatable lab measurements and desktop, mobile, and reduced-motion captures. A fast page can still have an empty product photo. [Check the image counts](skills/formsemble/references/browser-audit.md#check-images-before-rating-a-capture) beside each capture to find pending images or missing dimensions without scrolling the page. Add observations from a rendered-evidence review to calculate a separate weighted design rating.
 
 ## Try a web workflow
 

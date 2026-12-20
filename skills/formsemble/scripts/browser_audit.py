@@ -97,7 +97,52 @@ COLLECTOR = """
     };
   }
 
-  function pageEvidence() {
+  function imageState(image) {
+    if (!image.complete) return 'pending';
+    if (image.naturalWidth && image.naturalHeight) return 'loaded';
+    const picture = image.parentElement;
+    const hasCandidate = image.currentSrc || image.getAttribute('src')?.trim() ||
+      image.srcset.trim() || (picture?.localName === 'picture' &&
+        Array.from(picture.querySelectorAll('source')).some(source => source.srcset.trim()));
+    return hasCandidate ? 'no_size' : 'no_source';
+  }
+
+  // Observe the existing viewport after the metric cutoff. Scrolling or changing
+  // loading attributes would exercise a different page from the one being rated.
+  async function viewportImages(budget) {
+    const images = Array.from(document.images);
+    const result = {status: 'ok', loaded: 0, pending: 0, no_size: 0, no_source: 0, examples: []};
+    if (!images.length) return result;
+    const unavailable = {status: 'unavailable'};
+    let observer, timer;
+    try {
+      const entries = await new Promise(resolve => {
+        observer = new IntersectionObserver(resolve);
+        timer = setTimeout(() => resolve(null), budget);
+        for (const image of images) observer.observe(image);
+      });
+      if (!entries || entries.length !== images.length) return unavailable;
+      for (const {target, intersectionRect: rect} of entries) {
+        if (!target.isConnected || !rect.width || !rect.height ||
+            !target.checkVisibility({checkOpacity: true, checkVisibilityCSS: true,
+                                     contentVisibilityAuto: true})) continue;
+        const state = imageState(target);
+        result[state]++;
+        if (state !== 'loaded' && result.examples.length < 8) {
+          result.examples.push({position: images.indexOf(target) + 1, state});
+        }
+      }
+      return result;
+    } catch {
+      return unavailable;
+    } finally {
+      clearTimeout(timer);
+      observer?.disconnect();
+    }
+  }
+
+  async function pageEvidence(budget = 1500) {
+    const images = await viewportImages(budget);
     const root = document.documentElement;
     return {
       title: document.title.slice(0, 300),
@@ -105,6 +150,7 @@ COLLECTOR = """
       main_landmarks: document.querySelectorAll('main, [role="main"]').length,
       primary_headings: document.querySelectorAll('h1, [role="heading"][aria-level="1"]').length,
       horizontal_overflow_px: Math.max(0, root.scrollWidth - root.clientWidth),
+      viewport_images: images,
       reduced_motion: matchMedia('(prefers-reduced-motion: reduce)').matches
     };
   }
@@ -414,9 +460,10 @@ def record_sample(browser, browser_error, args, profile, index, *, reduced_captu
             sample["motion"] = optional_motion(page, args, browser_error)
         if args.scorecard:
             try:
+                timeout = min(args.timeout_ms, 5000)
                 sample["page_evidence"] = page.wait_for_function(
-                    "() => self.__formsembleBrowserAuditV1?.pageEvidence()",
-                    timeout=min(args.timeout_ms, 5000),
+                    "budget => self.__formsembleBrowserAuditV1?.pageEvidence(budget)",
+                    arg=min(timeout // 2, 1500), timeout=timeout,
                 ).json_value()
             except browser_error as error:
                 add_diagnostic(sample["errors"], error)

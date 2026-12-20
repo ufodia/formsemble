@@ -98,7 +98,7 @@ Read [review and evidence](references/review.md) for Flow and Studio work. Use t
 
 Keep separate statuses for intent, task completion, visual craft, accessibility checks, responsiveness/content fit, and behavior preservation: **pass**, **fail**, **not tested**, or **not applicable with a reason**. "Tool unavailable" means not tested. Do not average failures into a favorable overall score.
 
-For a requested website performance audit or score, use the automated scorecard in [browser measurement and site scoring](references/browser-audit.md) when local browser tools are available. Inspect the rendered evidence before rating. Report the measured lab score and any evidence-based reviewer rating separately from these completion checks. Keep the raw measurements and the input conditions.
+For a requested website performance audit or score, use the automated scorecard in [browser measurement and site scoring](references/browser-audit.md) when local browser tools are available. Inspect the rendered evidence and [check image readiness](references/browser-audit.md#check-images-before-rating-a-capture) before rating. Report the measured lab score and any evidence-based reviewer rating separately from these completion checks. Keep the raw measurements and the input conditions.
 
 For lag during a tap, click, or keyboard action, [sample the interaction on the affected device](references/browser-audit.md#measure-an-action-on-a-device) and replay it after the change.
 

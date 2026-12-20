@@ -65,6 +65,65 @@ class HoverPairTests(unittest.TestCase):
                 self.assertEqual(audit.optional_hover(page, args, Error)["status"], "measurement_error")
 
 
+class ViewportImageTests(unittest.TestCase):
+    def test_image_findings_are_evidence_not_a_performance_penalty(self):
+        args = audit.args_for_run(["https://example.org/", "--scorecard", "report"])
+        images = {"status": "ok", "pending": 2, "no_size": 1}
+        run = {**sample(), "run": 1, "final_url": args.url, "errors": [], "page_errors": [],
+               "page_evidence": {"viewport_images": images}, "screenshot": None}
+        self.assertEqual(audit.evidence_reference(run)["rendered_checks"]["viewport_images"], images)
+        profile = {**audit.summarize([run]), "samples": [run]}
+        self.assertEqual(profile["lab_score"], 100)
+        run["screenshot"] = {"path": "test.png", "sha256": "fixture"}
+        self.assertEqual(audit.collection_exit_code({"profiles": {"desktop": profile}}, args), 0)
+
+    @unittest.skipUnless(os.environ.get("FORMSEMBLE_TEST_CHROME") == "1", "opt-in local Chrome test")
+    def test_image_snapshot_in_chrome(self):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            page = browser.new_page(viewport={"width": 390, "height": 844})
+            page.evaluate(audit.COLLECTOR)
+
+            def snapshot():
+                return page.wait_for_function(
+                    "() => self.__formsembleBrowserAuditV1.pageEvidence()", timeout=5000
+                ).json_value()["viewport_images"]
+
+            self.assertEqual(snapshot(), {"status": "ok", "loaded": 0, "pending": 0,
+                                          "no_size": 0, "no_source": 0, "examples": []})
+            held = []
+            page.route("**/*", lambda route: held.append(route) if route.request.url.endswith("/held")
+                       else route.fulfill(status=404, body="missing"))
+            page.set_content("""<!doctype html><style>img{display:block;width:24px;height:24px}</style>
+                <picture><source srcset="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='8'%20height='8'/%3E">
+                <img loading="lazy"></picture>
+                <img src="https://example.invalid/absent?private=redacted">
+                <img src="https://example.invalid/held"><img>
+                <div style="opacity:0"><img></div><img style="visibility:hidden">
+                <img style="display:none"><img style="width:0">
+                <div style="width:1px;overflow:hidden"><img style="margin-left:10px"></div>
+                <img style="position:absolute;top:844px"><img loading="lazy" style="margin-top:9000px">
+            """, wait_until="domcontentloaded")
+            page.wait_for_function("document.images[0].naturalWidth && document.images[1].complete")
+            original = page.content()
+            self.assertEqual(snapshot(), {
+                "status": "ok", "loaded": 1, "pending": 1, "no_size": 1, "no_source": 1,
+                "examples": [{"position": 2, "state": "no_size"}, {"position": 3, "state": "pending"},
+                             {"position": 4, "state": "no_source"}],
+            })
+            self.assertEqual(page.content(), original)
+            self.assertEqual(page.evaluate("scrollY"), 0)
+            self.assertEqual(len(held), 1)
+            held[0].abort()
+            page.evaluate("() => { document.body.innerHTML = '<img>'.repeat(12) }")
+            result = snapshot()
+            self.assertEqual(result["status"], "ok")
+            self.assertEqual((result["no_source"], len(result["examples"])), (12, 8))
+            page.evaluate("() => { window.IntersectionObserver = class {observe() {} disconnect() {}} }")
+            self.assertEqual(snapshot(), {"status": "unavailable"})
+
+
 class BrowserLabScoreTests(unittest.TestCase):
     def test_good_medians_measure_all_scored_metrics(self):
         report = audit.summarize([sample(), sample(lcp=2400), sample(lcp=3000)])

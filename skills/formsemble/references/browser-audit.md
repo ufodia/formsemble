@@ -45,6 +45,18 @@ A profile gets a lab score when every requested repeat yields each required metr
 
 Compare against a previous matched run or a stated product budget. Browser lab runs use local profiles and a bounded observation window. For real-user Core Web Vitals use field data, including INP and percentile coverage. For reproducible motion evidence also replay the actual scroll, toggle, or interaction and use the [review's interaction record](review.md#replay-important-interactions). See [Google’s Web Vitals guide](https://web.dev/articles/vitals) and [blocking time definition](https://web.dev/articles/tbt).
 
+### Check images before rating a capture
+
+Read `rendered_checks.viewport_images` on each scorecard run and reduced-motion capture. A page can score 100 for speed while its product photo is missing. For example, one loaded photo, one incomplete request and one failed image with a source give `loaded: 1`, `pending: 1`, `no_size: 1` and `no_source: 0`. Use the first eight flagged examples' one-based positions in `document.images` to locate them in the same page state. The check stores no image URLs.
+
+- `pending` means the browser has not finished the image. Compare with a separate run using a longer settling interval before diagnosing a failure.
+- `loaded` means complete with positive intrinsic dimensions. Inspect the screenshot for the expected content. A placeholder can also load successfully.
+- `no_size` means complete without both positive dimensions and with a declared or selected source. Inspect the response and responsive source selection. `no_source` means the same dimension check failed and no source candidate was found.
+
+The probe samples intersecting top-document HTML images after the timing window and just before capture. It excludes fully clipped, hidden and transparent boxes. Overlays, CSS backgrounds, shadow trees and frames need separate inspection. The page can change before the screenshot. An unavailable observer or timeout gives `status: "unavailable"`. Older reports may omit the field. Neither case establishes that images were present. The counts leave performance scores and collection exit codes unchanged.
+
+[Impeccable's lazy image fix](https://github.com/pbakaus/impeccable/commit/357fdeef53b49aa031b498ad0954bc55fb78ed30) (Apache-2.0) motivated this independent diagnostic. Formsemble keeps the scroll position and loading attributes intact and does not wait for downloads.
+
 ## Check a neighboring control on hover
 
 Use `--hover-pair` on an authorized page where hovering is safe. Supply two CSS selectors in order, the trigger and the neighboring control. Each must match one separate element in the main document with its center reachable in the initial desktop viewport.

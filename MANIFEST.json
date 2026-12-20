@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "files": [
     {
       "path": ".claude-plugin/marketplace.json",
@@ -33,7 +33,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "28a3968a0b2a691a6d7ab01a053e8e03bb730b4ce82b468e234aa49d9604bb57"
+      "sha256": "85644030fb0cad62f82d31637dd7225946ff5f4426b5de8bb543ad5deb03a219"
     },
     {
       "path": "agents/ufodia-interaction-reviewer.toml",
@@ -73,7 +73,7 @@
     },
     {
       "path": "site/index.html",
-      "sha256": "1895fdb77c6e44cf8b66e026f8b65804dce57fd031c06526e40ed8b170739ca9"
+      "sha256": "bafc5378a1d3b80efe508d6707731e4bb39f5bde9a417a68e1e6fa2e53ea21ca"
     },
     {
       "path": "site/sitemap.xml",
@@ -85,7 +85,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "07b686eb673e63c6ad16e627a635f89ae8bdd617bb346557f035a8aa9d197b9c"
+      "sha256": "2e1b29ab0ad1e67f168b93572594ceb46011dfcd0e7d57074511e1d465dc3e8c"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -169,7 +169,7 @@
     },
     {
       "path": "skills/formsemble/references/browser-audit.md",
-      "sha256": "80c89a179e943a884fa7a3763a1508e4cc70731f6e82dd57c46668b1065fc104"
+      "sha256": "be90da04419d6c8e57e11b19e22b9ee8e5b70ce37363a2a5181b311a1f2c7d25"
     },
     {
       "path": "skills/formsemble/references/generative-print.md",
@@ -221,7 +221,7 @@
     },
     {
       "path": "skills/formsemble/scripts/browser_audit.py",
-      "sha256": "fe36a29c4117adc2e1b454d0cb5bf31041158a6613bd8d30e77c9251f2779d34"
+      "sha256": "fb4fb9946bfc8a668827c8a0a9afc51ef31c12aa35f049e9806183fd16f91c7b"
     },
     {
       "path": "skills/formsemble/scripts/check_review.py",
@@ -245,7 +245,7 @@
     },
     {
       "path": "tests/test_browser_audit.py",
-      "sha256": "a6dbaa37b020d62cad21b44498d874d2771e87a673ceb75170ea66a8dacc205d"
+      "sha256": "4825a9b8c9109216d2ad3758996eb814018185e1bb786610c64f9d5ad3629554"
     },
     {
       "path": "tests/test_check_review.py",
