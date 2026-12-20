@@ -4,12 +4,12 @@ Use this workflow for performance, animated web experiences, and requested desig
 
 ## Measure the site in a browser
 
-Run [browser_audit.py](../scripts/browser_audit.py) from the skill folder, or use its full installed path. It uses Python Playwright and local Chromium, Chrome, or Edge. Select an environment that can import Playwright. The help command works without it.
+Run [browser_audit.py](../scripts/browser_audit.py) from a private working directory for this review. Replace `<skill-directory>` with the absolute path to the installed Formsemble folder. Keep reports, ratings and screenshots in the working directory, outside the installed package. Use Python with Playwright and local Chromium, Chrome, or Edge. The help command works without Playwright.
 
 For a site audit and review, collect a scorecard and its evidence in one new directory.
 
 ```sh
-python3 scripts/browser_audit.py http://127.0.0.1:8765/ --channel chrome --profile both --runs 3 --mobile-cpu-rate 4 --mobile-network slow-4g --scorecard audit-home
+python3 "<skill-directory>/scripts/browser_audit.py" "http://127.0.0.1:8765/" --channel chrome --profile both --runs 3 --mobile-cpu-rate 4 --mobile-network slow-4g --scorecard "audit-home"
 ```
 
 ### Bundle files
@@ -23,10 +23,10 @@ Rendered checks identify the document title and language, count headings at leve
 `--scorecard` creates its own report and captures and rejects an existing directory, `--output`, or `--screenshots`. Use the raw measurement command to specify an output file.
 
 ```sh
-python3 scripts/browser_audit.py http://127.0.0.1:8765/ --channel chrome --profile both --runs 3 --output audit.json
+python3 "<skill-directory>/scripts/browser_audit.py" "http://127.0.0.1:8765/" --channel chrome --profile both --runs 3 --output "audit.json"
 ```
 
-Add `--screenshots captures` for local screenshot evidence. For a visible motion region, add `--motion-target '[data-webgl-state]'`. Choose the corresponding selector when measuring another project. For a separate reduced-motion run add `--reduced-motion reduce` and use different output paths. Match browser version, viewport, motion preference, capture window, throttle, and build type before comparing results. Changing one variable at a time makes a regression reproducible.
+Add `--screenshots "captures"` for local screenshot evidence. For a visible motion region, add `--motion-target '[data-webgl-state]'`. Choose the corresponding selector when measuring another project. For a separate reduced-motion run add `--reduced-motion reduce` and use different output paths. Match browser version, viewport, motion preference, capture window, throttle, and build type before comparing results. Changing one variable at a time makes a regression reproducible.
 
 For an emulated mobile stress run add `--mobile-cpu-rate 4 --mobile-network slow-4g`. The network preset adds 150 ms latency and caps download at 1,600 kbps and upload at 750 kbps. Each limit is recorded in the JSON. The default uses no CPU or network throttling. Emulation does not represent a physical phone or network sample.
 
@@ -50,7 +50,7 @@ Compare against a previous matched run or a stated product budget. Browser lab r
 Use `--hover-pair` on an authorized page where hovering is safe. Supply two CSS selectors in order, the trigger and the neighboring control. Each must match one separate element in the main document with its center reachable in the initial desktop viewport.
 
 ```sh
-python3 scripts/browser_audit.py http://127.0.0.1:8765/ --channel chrome --profile desktop --runs 1 --hover-pair '#preview' '#use' --scorecard audit-controls
+python3 "<skill-directory>/scripts/browser_audit.py" "http://127.0.0.1:8765/" --channel chrome --profile desktop --runs 1 --hover-pair '#preview' '#use' --scorecard "audit-controls"
 ```
 
 Open the desktop run's `hover` data and the reduced-motion capture's equivalent. After the screenshots, the probe moves the pointer onto the trigger and back out without clicking. It samples the neighbor's bounds and displacement (`dx`, `dy` in CSS pixels) before entry, during hover and after exit. At each point `hit` checks whether the neighbor or its descendant owns the **original** center. Choose `--hover-ms` (50–3000, default 350) for the delay after each move. Repeat at a shorter delay to inspect a transition. Three observations can miss movement between samples.
@@ -100,16 +100,16 @@ When a rating is requested, give a fresh reviewer rendered captures, a minimal v
 
 Use 1–10 for each rated dimension. Scores 1–3 indicate serious defects, 4–6 indicate usable work with important gaps or an interchangeable solution, 7–8 indicate a coherent and well-executed result, and 9–10 require unusually strong evidence across the reviewed states. Include what kept the score from being higher. Keep the six optional technical observations separate. Cite rendered captures or runtime evidence for those where available. Use URL, source, or accessibility tool evidence where the claim needs it, such as canonical metadata or semantics.
 
-Copy [the rating template](../assets/site-score-template.json) and set `surface` to the URL and version. Replace each supported `null` with an object containing a numeric `rating`, a `reason`, and an `evidence` list identifying specific observations, captures, or logs. The scorer checks the record and calculates the weighted estimate. It does not inspect images or verify evidence bytes. Use the [review checker](review.md#use-the-optional-checker) when file-backed evidence needs verification.
+Copy [the rating template](../assets/site-score-template.json) to `rating.json` in the review directory and set `surface` to the URL and version. Replace each supported `null` with an object containing a numeric `rating`, a `reason`, and an `evidence` list identifying specific observations, captures, or logs. The scorer checks the record and calculates the weighted estimate. It does not inspect images or verify evidence bytes. Use the [review checker](review.md#use-the-optional-checker) when file-backed evidence needs verification.
 
 ```sh
-python3 scripts/score_review.py rating.json
+python3 "<skill-directory>/scripts/score_review.py" "rating.json"
 ```
 
 To attach the reviewer estimate to the existing scorecard, set `surface` to the exact `requested_url` in the card and cite evidence from that run. The command checks the URL and the raw lab report fingerprint and emits the combined card to standard output. Save it as a new file in the bundle directory so its relative evidence paths still resolve.
 
 ```sh
-python3 scripts/score_review.py rating.json --scorecard audit-home/scorecard.json > audit-home/reviewed-scorecard.json
+python3 "<skill-directory>/scripts/score_review.py" "rating.json" --scorecard "audit-home/scorecard.json" > "audit-home/reviewed-scorecard.json"
 ```
 
 The combined card reports each 0–100 lab score, the 1–10 reviewer estimate with its evidence, and field data availability. An incomplete browser collection or missing required rating returns exit 1 and retains the available data.
