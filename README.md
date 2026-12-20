@@ -45,7 +45,7 @@ integration. Implement the requested flow and its relevant error and empty
 states, then report which checks were actually performed.
 ~~~
 
-Use `/formsemble` in Claude Code. See [more task prompts](examples/prompts.md), including audit-only, direction-only, and corrected-product cases.
+In Claude Code, use `/formsemble` for a folder install or `/formsemble:formsemble` for the plugin. See [more task prompts](examples/prompts.md), including audit-only, direction-only, and corrected-product cases.
 
 ## One thread from need to proof
 
@@ -128,6 +128,17 @@ For project-level installation, use <code>--scope project</code> and provide the
 | Claude Code | <code>~/.claude/skills/formsemble/</code> | <code>&lt;project&gt;/.claude/skills/formsemble/</code> | <code>/formsemble</code> |
 
 Local installation is separate from ChatGPT-managed skills and Claude account or cloud installation. The project was prepared for these documented formats; native execution inside both hosts has not been established by the package tooling tests.
+
+**Claude Code plugin**
+
+~~~text
+/plugin marketplace add ufodia/formsemble
+/plugin install formsemble@formsemble
+~~~
+
+Invoke `/formsemble:formsemble`. Choose one Claude Code installation method to avoid loading duplicate copies. The optional TOML reviewer in `agents/` is for Codex and requires separate setup.
+
+To [update the plugin](https://code.claude.com/docs/en/plugins/install), run `claude plugin update formsemble@formsemble` in your terminal, then `/reload-plugins` in the session. This repository uses the Git revision as the plugin version. Claude Code may warn about the omitted version during validation.
 
 ## Verify the release
 

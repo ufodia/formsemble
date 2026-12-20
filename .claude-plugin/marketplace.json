@@ -1,0 +1,15 @@
+{
+  "name": "formsemble",
+  "description": "Install the formsemble skill as a Claude Code plugin.",
+  "owner": {
+    "name": "ufodia",
+    "url": "https://github.com/ufodia"
+  },
+  "plugins": [
+    {
+      "name": "formsemble",
+      "source": "./",
+      "description": "Product-aware AI skill for designing, implementing, and reviewing interfaces against real product behavior."
+    }
+  ]
+}
