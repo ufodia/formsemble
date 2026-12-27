@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "files": [
     {
       "path": ".claude-plugin/marketplace.json",
@@ -33,7 +33,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "85644030fb0cad62f82d31637dd7225946ff5f4426b5de8bb543ad5deb03a219"
+      "sha256": "084534b010dd69bdc8cf9e996fdb1ff6539f032b12c922420bcbd5d57371d15c"
     },
     {
       "path": "agents/ufodia-interaction-reviewer.toml",
@@ -73,11 +73,11 @@
     },
     {
       "path": "site/index.html",
-      "sha256": "bafc5378a1d3b80efe508d6707731e4bb39f5bde9a417a68e1e6fa2e53ea21ca"
+      "sha256": "244766f0f340794b1c3dd4da317a4403f33380ccb9732c3cb07c2a05795d0c43"
     },
     {
       "path": "site/sitemap.xml",
-      "sha256": "7724ba670a040c6e852a422926dc69269fd8dac768a0c330ea62a25c91fec7bc"
+      "sha256": "21345d61c1fc00348c55b8eb9625393f475bdad5ab4d879607148a0de090a4ef"
     },
     {
       "path": "skills/formsemble/LICENSE",
@@ -85,7 +85,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "2e1b29ab0ad1e67f168b93572594ceb46011dfcd0e7d57074511e1d465dc3e8c"
+      "sha256": "0ae2d005a81d7b2095ae7f4e01334850a2a2cf52d9e3affd8557ce46103cbd10"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -169,7 +169,7 @@
     },
     {
       "path": "skills/formsemble/references/browser-audit.md",
-      "sha256": "be90da04419d6c8e57e11b19e22b9ee8e5b70ce37363a2a5181b311a1f2c7d25"
+      "sha256": "5fd4ebca9a1669f5cbfb71b8e16f926dde36427b5c612c56415efd98a16d170f"
     },
     {
       "path": "skills/formsemble/references/generative-print.md",
@@ -221,7 +221,7 @@
     },
     {
       "path": "skills/formsemble/scripts/browser_audit.py",
-      "sha256": "fb4fb9946bfc8a668827c8a0a9afc51ef31c12aa35f049e9806183fd16f91c7b"
+      "sha256": "af123d88c07180c65468e26da5cf8bc864906672d3fc99134f6a311dacde34b2"
     },
     {
       "path": "skills/formsemble/scripts/check_review.py",
@@ -245,7 +245,7 @@
     },
     {
       "path": "tests/test_browser_audit.py",
-      "sha256": "4825a9b8c9109216d2ad3758996eb814018185e1bb786610c64f9d5ad3629554"
+      "sha256": "0349b2d5304c6ffdc91595eb2224d66f3a6fb9927161110724aef4984873b570"
     },
     {
       "path": "tests/test_check_review.py",

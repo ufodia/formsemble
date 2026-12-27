@@ -250,6 +250,8 @@ def args_for_run(argv=None):
                         help="optional 150ms / 1600kbps down / 750kbps up mobile network profile")
     parser.add_argument("--reduced-motion", choices=("reduce", "no-preference"), default="no-preference")
     parser.add_argument("--motion-target", help="CSS selector for one visible element on the page")
+    parser.add_argument("--expect-visible", metavar="CSS",
+                        help="require one visible, pointer-reachable page marker before scoring")
     parser.add_argument("--motion-ms", type=ranged_number(250, 3000), default=1000,
                         help="duration of the optional requestAnimationFrame sample")
     parser.add_argument("--hover-pair", nargs=2, metavar=("TRIGGER", "NEIGHBOR"),
@@ -257,6 +259,8 @@ def args_for_run(argv=None):
     parser.add_argument("--hover-ms", type=ranged_number(50, 3000), default=350,
                         help="delay in ms after pointer entry and exit for --hover-pair")
     args = parser.parse_args(argv)
+    if args.expect_visible is not None and not args.expect_visible.strip():
+        parser.error("--expect-visible needs a nonempty CSS selector")
     if args.hover_pair and (args.profile == "mobile" or not all(s.strip() for s in args.hover_pair)):
         parser.error("--hover-pair needs two CSS selectors and a desktop profile")
     if args.scorecard and (args.output or args.screenshots):
@@ -401,6 +405,42 @@ def navigation_changed(sample, page, later_documents):
     return True
 
 
+CONTENT_CHECK = """selector => {
+  let matches;
+  try { matches = document.querySelectorAll(selector); }
+  catch { return {status: 'invalid_selector'}; }
+  if (!matches.length) return {status: 'missing'};
+  if (matches.length !== 1) return {status: 'ambiguous'};
+  const target = matches[0];
+  const box = target.getBoundingClientRect();
+  const left = Math.max(box.left, 0), right = Math.min(box.right, innerWidth);
+  const top = Math.max(box.top, 0), bottom = Math.min(box.bottom, innerHeight);
+  if (left >= right || top >= bottom || getComputedStyle(target).visibility !== 'visible')
+    return {status: 'hidden'};
+  for (let node = target; node; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (Number(style.opacity) === 0 || style.contentVisibility === 'hidden')
+      return {status: 'hidden'};
+  }
+  const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+  return {status: target.contains(hit) ? 'ok' : 'covered'};
+}"""
+
+
+def check_content(page, sample, args, browser_error):
+    # Take a snapshot without locator retries, scrolling or clicking through a gate.
+    try:
+        result = page.wait_for_function(
+            CONTENT_CHECK, arg=args.expect_visible, timeout=min(args.timeout_ms, 5000),
+        ).json_value()
+    except browser_error:
+        result = {"status": "unavailable"}
+    sample["expected_content"] = result
+    if result["status"] != "ok":
+        sample["outcome"] = "unexpected_content"
+        add_diagnostic(sample["errors"], "Expected page marker failed: " + result["status"])
+
+
 def record_sample(browser, browser_error, args, profile, index, *, reduced_capture=False):
     viewport = PROFILES[profile]
     emulated_viewport = {"width": viewport["width"], "height": viewport["height"]}
@@ -467,6 +507,8 @@ def record_sample(browser, browser_error, args, profile, index, *, reduced_captu
                 ).json_value()
             except browser_error as error:
                 add_diagnostic(sample["errors"], error)
+        if args.expect_visible:
+            check_content(page, sample, args, browser_error)
         if args.screenshots:
             label = "reduced" if reduced_capture else f"{index:02}"
             path = args.screenshots / f"formsemble-{profile}-{label}.png"
@@ -479,11 +521,32 @@ def record_sample(browser, browser_error, args, profile, index, *, reduced_captu
                 sample["screenshot"] = {"path": str(path.resolve()), "sha256": hashlib.sha256(png).hexdigest()}
             except (browser_error, OSError) as error:
                 add_diagnostic(sample["errors"], error)
-        if args.hover_pair and profile == "desktop" and not navigation_changed(sample, page, later_documents):
+        if (sample["outcome"] == "ok" and args.hover_pair and profile == "desktop"
+                and not navigation_changed(sample, page, later_documents)):
             sample["hover"] = optional_hover(page, args, browser_error)
         if sample["outcome"] == "ok":
             navigation_changed(sample, page, later_documents)
         return sample
+
+
+def webgl_status(browser, browser_error):
+    """Classify browser diagnostics without retaining hardware identifiers."""
+    try:
+        session = browser.new_browser_cdp_session()
+        try:
+            gpu = session.send("SystemInfo.getInfo")["gpu"]
+            feature = gpu.get("featureStatus", {}).get("webgl", "").lower()
+            renderer = gpu.get("auxAttributes", {}).get("glRenderer", "").lower()
+        finally:
+            session.detach()
+    except (browser_error, KeyError, AttributeError, TypeError):
+        return "unknown"
+    if feature in ("disabled_off", "unavailable_off", "disabled", "unavailable"):
+        return "disabled"
+    software = ("swiftshader", "llvmpipe", "softpipe", "microsoft basic render driver")
+    if "software" in feature or any(marker in renderer for marker in software):
+        return "software_reported"
+    return "enabled" if feature == "enabled" else "unknown"
 
 
 def audit(browser_driver, browser_error, args):
@@ -504,6 +567,8 @@ def audit(browser_driver, browser_error, args):
     }
     if args.hover_pair:
         report["settings"].update(hover_pair=args.hover_pair, hover_ms=args.hover_ms)
+    if args.expect_visible:
+        report["settings"]["expect_visible"] = args.expect_visible
     with browser_driver.chromium.launch(channel=args.channel) as browser:
         report["browser"] = {
             "engine": "chromium", "channel": args.channel, "version": browser.version,
@@ -521,6 +586,8 @@ def audit(browser_driver, browser_error, args):
                 name: record_sample(browser, browser_error, args, name, 1, reduced_capture=True)
                 for name in profiles
             }
+        if args.motion_target or args.scorecard:
+            report["browser"]["webgl_status"] = webgl_status(browser, browser_error)
     return report
 
 
@@ -533,6 +600,7 @@ def evidence_reference(sample):
             if screenshot else None
         ),
         "rendered_checks": sample.get("page_evidence"),
+        **({"expected_content": sample["expected_content"]} if "expected_content" in sample else {}),
         **({"hover": sample["hover"]} if "hover" in sample else {}),
         "diagnostics": sample["errors"],
         "page_errors": sample["page_errors"],

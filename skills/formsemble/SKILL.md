@@ -100,6 +100,8 @@ Keep separate statuses for intent, task completion, visual craft, accessibility 
 
 For a requested website performance audit or score, use the automated scorecard in [browser measurement and site scoring](references/browser-audit.md) when local browser tools are available. Inspect the rendered evidence and [check image readiness](references/browser-audit.md#check-images-before-rating-a-capture) before rating. Report the measured lab score and any evidence-based reviewer rating separately from these completion checks. Keep the raw measurements and the input conditions.
 
+When a login or loading screen could replace the intended page, [require a visible marker](references/browser-audit.md#verify-the-screen-before-scoring). Report software rendering when interpreting WebGL timing.
+
 For lag during a tap, click, or keyboard action, [sample the interaction on the affected device](references/browser-audit.md#measure-an-action-on-a-device) and replay it after the change.
 
 For jumps, shrinking targets or missed inputs, [trace the control and its neighbor](references/review.md#trace-a-jump-after-input). Verify that the same check catches the original failure and passes after the repair. If independent review is useful and available, the optional `ufodia-interaction-reviewer` can run this comparison.

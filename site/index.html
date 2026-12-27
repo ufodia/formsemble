@@ -86,6 +86,7 @@ h3{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin:2
 .setup summary{padding:10px 0;margin-bottom:12px;color:var(--glow);font-weight:600;cursor:pointer}
 .setup code{margin:12px 0;padding:14px;border-radius:9px;background:#0003;white-space:pre-wrap}
 .usage .setup p,.usage .setup code{font-size:15px;line-height:1.6}
+.setup kbd{display:inline-block;max-width:100%;overflow-wrap:anywhere;font:14px/1.55 var(--mono);color:var(--glow)}
 
 .row{gap:18px;border-bottom:1px solid #ffffff42;padding-bottom:15px}
 .copy{min-height:44px;color:var(--night);background:var(--glow);padding:10px 15px;font-size:15px;font-weight:600}
@@ -262,6 +263,11 @@ footer{font-size:14px;padding:28px 2px;gap:18px;flex-wrap:wrap}
 <h2><span lang="en">Use Formsemble</span><span lang="tr">Formsemble ile başla</span></h2>
 <p><span lang="en">Install the skill from the repository, then adapt this prompt to your own project.</span><span lang="tr">Beceriyi depodaki yönergelerle kur. Ardından bu isteği kendi projene uyarla.</span></p>
 <span lang="en"><a href="https://github.com/ufodia/formsemble#install">Installation guide ↗</a></span><span lang="tr"><a href="https://github.com/ufodia/formsemble#install">Kurulum kılavuzu ↗</a></span>
+<details class="setup" id="page-marker">
+<summary><span lang="en">Did the audit score the sign-in screen?</span><span lang="tr">Puan giriş ekranına mı ait?</span></summary>
+<p><span lang="en">A sign-in screen can score 100 for speed. If the quote button is unique to your page, require it with <kbd>--expect-visible '#quote'</kbd>. A missing or covered button keeps that run out of the score. Check the capture and the browser’s WebGL status before comparing animations.</span><span lang="tr">Giriş ekranı hızdan 100 puan alabilir. Teklif düğmesi yalnızca hedef sayfadaysa <kbd>--expect-visible '#quote'</kbd> ile görünürlüğünü denetle. Düğme eksikse veya üzeri kapalıysa o ekran için puan verilmez. Animasyonları karşılaştırmadan önce ekran görüntüsünü ve tarayıcının WebGL durumunu incele.</span></p>
+<a href="https://github.com/ufodia/formsemble/blob/main/skills/formsemble/references/browser-audit.md#verify-the-screen-before-scoring"><span lang="en">Check the target screen ↗</span><span lang="tr">Hedef ekranı doğrula ↗</span></a>
+</details>
 <details class="setup">
 <summary><span lang="en">Why is a product photo missing?</span><span lang="tr">Ürün fotoğrafı neden görünmüyor?</span></summary>
 <p><span lang="en">Open the scorecard for that screen. If a photo was still loading, repeat the capture after a longer wait. If loading finished with no image dimensions, check the selected source.</span><span lang="tr">O ekranın ölçüm raporunu aç. Fotoğraf hâlâ yükleniyorsa daha uzun bekleyip yeniden görüntü al. Yükleme bittiği hâlde görselin boyutları okunamıyorsa tarayıcının seçtiği kaynağı kontrol et.</span></p>

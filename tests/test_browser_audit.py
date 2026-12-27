@@ -65,6 +65,89 @@ class HoverPairTests(unittest.TestCase):
                 self.assertEqual(audit.optional_hover(page, args, Error)["status"], "measurement_error")
 
 
+class ExpectedContentTests(unittest.TestCase):
+    url = "http://127.0.0.1/dashboard"
+
+    def test_expected_content_is_opt_in_and_rejects_blank_selectors(self):
+        self.assertIsNone(audit.args_for_run([self.url]).expect_visible)
+        for selector in ("", "   "):
+            with self.subTest(selector=selector), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
+                audit.args_for_run([self.url, "--expect-visible", selector])
+            self.assertEqual(error.exception.code, 2)
+
+    def test_unexpected_content_invalidates_repeat_even_with_good_timings(self):
+        args = audit.args_for_run([self.url, "--expect-visible", "#summary"])
+        first = {**sample(), "run": 1, "final_url": self.url, "errors": [], "page_errors": [],
+                 "expected_content": {"status": "ok"}}
+        second = {**first, "run": 2, "outcome": "unexpected_content", "expected_content": {"status": "missing"}}
+        runs = [first, second]
+        profile = {**audit.summarize(runs), "samples": runs}
+        self.assertIsNone(profile["lab_score"])
+        self.assertEqual(profile["sample_counts"]["lcp_ms"], 1)
+        self.assertEqual(audit.collection_exit_code({"profiles": {"desktop": profile}}, args), 1)
+        self.assertEqual(audit.evidence_reference(second)["expected_content"], second["expected_content"])
+
+    @unittest.skipUnless(os.environ.get("FORMSEMBLE_TEST_CHROME") == "1", "opt-in local Chrome test")
+    def test_expected_content_in_chrome(self):
+        from unittest.mock import patch
+        from playwright.sync_api import Error, sync_playwright
+
+        login = "<h1>Sign in</h1>"
+        # Only the bottom 20px are visible. The hit lands on a child in that strip.
+        panel = ("<main style='position:fixed;top:-80px;height:100px;width:200px'>"
+                 "<div style='height:100%;display:grid;align-items:end'>Orders</div></main>")
+        cover = "<div style='position:fixed;inset:0;background:white'>Please wait</div>"
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            new_context = browser.new_context
+
+            def fixture(**kwargs):
+                context = new_context(**kwargs)
+                context.route("**/*", lambda route: route.fulfill(
+                    status=200, content_type="text/html", body="<!doctype html>" + html))
+                return context
+
+            with patch.object(browser, "new_context", fixture):
+                for html, selector, status in (
+                    (login, None, None), (login, "main", "missing"), (panel, "main", "ok"),
+                    (panel + cover, "main", "covered"), (panel * 2, "main", "ambiguous"),
+                    ("<div style='opacity:0'>" + panel + "</div>", "main", "hidden"),
+                    (panel, "[", "invalid_selector"),
+                ):
+                    with self.subTest(status=status):
+                        option = ["--expect-visible", selector] if selector else []
+                        args = audit.args_for_run([self.url, "--settle-ms", "100", *option])
+                        run = audit.record_sample(browser, Error, args, "desktop", 1)
+                        self.assertEqual(run["http_status"], 200, run)
+                        if status is None:
+                            self.assertNotIn("expected_content", run)
+                        else:
+                            self.assertEqual(run["expected_content"]["status"], status, run)
+                        outcome = "ok" if status in (None, "ok") else "unexpected_content"
+                        self.assertEqual(run["outcome"], outcome, run)
+
+
+class WebGLStatusTests(unittest.TestCase):
+    def test_feature_status_alone_cannot_confirm_hardware(self):
+        from unittest.mock import Mock
+
+        browser = Mock()
+        session = browser.new_browser_cdp_session.return_value
+        for feature, renderer, expected in (
+            ("enabled", "ANGLE (Vulkan SwiftShader Device)", "software_reported"),
+            ("enabled", "unidentified", "enabled"),
+            ("disabled_off", "SwiftShader", "disabled"),
+            ("unavailable_software", "", "software_reported"),
+            ("", "", "unknown"),
+        ):
+            session.send.return_value = {"gpu": {
+                "featureStatus": {"webgl": feature}, "auxAttributes": {"glRenderer": renderer},
+            }}
+            self.assertEqual(audit.webgl_status(browser, RuntimeError), expected)
+        session.send.side_effect = RuntimeError("unsupported")
+        self.assertEqual(audit.webgl_status(browser, RuntimeError), "unknown")
+        self.assertEqual(session.detach.call_count, 6)
+
+
 class ViewportImageTests(unittest.TestCase):
     def test_image_findings_are_evidence_not_a_performance_penalty(self):
         args = audit.args_for_run(["https://example.org/", "--scorecard", "report"])

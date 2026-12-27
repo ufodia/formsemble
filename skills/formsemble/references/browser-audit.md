@@ -45,6 +45,24 @@ A profile gets a lab score when every requested repeat yields each required metr
 
 Compare against a previous matched run or a stated product budget. Browser lab runs use local profiles and a bounded observation window. For real-user Core Web Vitals use field data, including INP and percentile coverage. For reproducible motion evidence also replay the actual scroll, toggle, or interaction and use the [review's interaction record](review.md#replay-important-interactions). See [Google’s Web Vitals guide](https://web.dev/articles/vitals) and [blocking time definition](https://web.dev/articles/tbt).
 
+### Verify the screen before scoring
+
+When the intended screen has a distinctive, pointer-reachable element above the fold, require it in every run. For example, a synthetic quote screen has a unique cost button. A login page at the same URL can return HTTP 200 and earn 100 for speed even though that button is absent.
+
+```sh
+python3 "<skill-directory>/scripts/browser_audit.py" "http://127.0.0.1:8765/plans" --channel chrome --expect-visible '#quote' --scorecard "audit-plans"
+```
+
+Choose a stable, non-sensitive CSS selector in the main document. The report records it. Check each breakpoint separately if the markers differ. Immediately before capture, the probe looks for a single rendered match and tests the center of its intersection with the viewport. The hit must be the element or a descendant. The probe never scrolls, signs in, dismisses prompts or activates a control.
+
+Read `expected_content.status` in each run. A missing or duplicate match gives `missing` or `ambiguous`. An offscreen or invisible box gives `hidden`. A failed hit gives `covered`, which can also indicate clipping or pointer rules. Fix an `invalid_selector` or investigate an `unavailable` probe before retrying. Any of these failures gives `unexpected_content`, an incomplete collection and exit 1. A failed primary repeat withholds that profile’s score. A failed supplemental reduced-motion capture leaves the primary score intact. Inspect the local captures, including any unexpected screen, before sharing evidence.
+
+An `ok` result checks a single point at one moment. Inspect the actual image for misleading content and overlays that pass pointer events through. The check does not reach into frames or shadow roots. Without this option use the existing manual review.
+
+For scorecards and motion sampling, read `browser.webgl_status`. A browser reporting SwiftShader or a similar software path gives `software_reported`. Report the limitation alongside frame timing. `enabled` alone cannot establish hardware acceleration. `disabled` and `unknown` describe browser diagnostics. The check samples browser settings once after measurement, stores no device name, and cannot identify the renderer of an individual canvas. It leaves the score unchanged.
+
+[Jury’s evidence checks](https://github.com/juliobsz/skills/blob/f8ffba28b94a5ca20c5c75821af1c5fce5557a27/jury/SKILL.md) (MIT) inspired these independent checks.
+
 ### Check images before rating a capture
 
 Read `rendered_checks.viewport_images` on each scorecard run and reduced-motion capture. A page can score 100 for speed while its product photo is missing. For example, one loaded photo, one incomplete request and one failed image with a source give `loaded: 1`, `pending: 1`, `no_size: 1` and `no_source: 0`. Use the first eight flagged examples' one-based positions in `document.images` to locate them in the same page state. The check stores no image URLs.
