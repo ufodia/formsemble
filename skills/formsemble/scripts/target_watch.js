@@ -1,6 +1,7 @@
 // In DevTools, select a persistent control, run this snippet, then call
 // await watchTarget($0, 5000) and perform the interaction under review.
 // For target-only animation timings pass { motion: true } as a third argument.
+// To track keyboard focus within the control, add { focus: true }.
 function watchTarget(element, durationMs = 5000, options = {}) {
   function connected() {
     let root = element.getRootNode();
@@ -54,6 +55,28 @@ function watchTarget(element, durationMs = 5000, options = {}) {
   }
   if (!Number.isFinite(durationMs) || durationMs < 100 || durationMs > 30000) {
     throw new RangeError("Choose a duration from 100 to 30000 ms.");
+  }
+
+  // Read only whether this target contains focus, including its shadow tree.
+  // Never move focus or collect the identity of the element that received it.
+  const focus = options?.focus === true ? {
+    status: "ok", startWithin: null, endWithin: null, departures: 0, returns: 0,
+  } : null;
+  function sampleFocus() {
+    if (focus.status !== "ok") return;
+    try {
+      if (!document.hasFocus()) {
+        focus.status = "incomplete";
+        return;
+      }
+      const within = element.matches(":focus-within");
+      if (focus.startWithin === null) focus.startWithin = within;
+      if (focus.endWithin === true && !within) focus.departures++;
+      if (focus.endWithin === false && within && focus.departures > focus.returns) focus.returns++;
+      focus.endWithin = within;
+    } catch {
+      focus.status = "incomplete";
+    }
   }
 
   // Keep the ordinary geometry probe free of animation queries. Capture each
@@ -143,6 +166,12 @@ function watchTarget(element, durationMs = 5000, options = {}) {
         observer.disconnect();
       }
       const result = { status, samples, elapsedMs: performance.now() - start, changes, peakMovement, peakResize, layoutShifts };
+      if (focus) {
+        if (status === "ok" && !document.hidden && connected()) sampleFocus();
+        else focus.status = "incomplete";
+        if (focus.status !== "ok") focus.endWithin = null;
+        result.focus = focus;
+      }
       if (motion) {
         if (status !== "ok" && motion.status === "ok") motion.status = "incomplete";
         result.motion = motion;
@@ -167,6 +196,7 @@ function watchTarget(element, durationMs = 5000, options = {}) {
       else state = hits(cx, cy) ? "hit" : "blocked";
       // A moving control can own its new center throughout a jump.
       const ms = performance.now() - start;
+      if (focus) sampleFocus();
       if (motion) sampleEffects(ms);
       if (!samples && state === "hit") origin = { cx, cy, width, height, scroll: scrollSnapshot() };
       if (origin && state !== "empty") {

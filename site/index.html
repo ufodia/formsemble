@@ -83,7 +83,7 @@ h3{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin:2
 .host-picker select{color-scheme:dark;background:var(--night);color:var(--glow);border:1px solid #ffffff55;padding:9px 10px;border-radius:9px;min-height:44px;max-width:100%;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .host-picker select:focus-visible,.setup summary:focus-visible{outline:3px solid var(--glow);outline-offset:4px}
 .setup{margin-top:18px;border-top:1px solid #ffffff42;padding-top:12px}
-.setup summary{padding:10px 0;margin-bottom:12px;color:var(--glow);font-weight:600;cursor:pointer}
+.setup summary{min-height:44px;padding:10px 0;margin-bottom:12px;color:var(--glow);font-weight:600;cursor:pointer}
 .setup code{margin:12px 0;padding:14px;border-radius:9px;background:#0003;white-space:pre-wrap}
 .usage .setup p,.usage .setup code{font-size:15px;line-height:1.6}
 .setup kbd{display:inline-block;max-width:100%;overflow-wrap:anywhere;font:14px/1.55 var(--mono);color:var(--glow)}
@@ -272,6 +272,11 @@ footer{font-size:14px;padding:28px 2px;gap:18px;flex-wrap:wrap}
 <summary><span lang="en">Why is a product photo missing?</span><span lang="tr">Ürün fotoğrafı neden görünmüyor?</span></summary>
 <p><span lang="en">Open the scorecard for that screen. If a photo was still loading, repeat the capture after a longer wait. If loading finished with no image dimensions, check the selected source.</span><span lang="tr">O ekranın ölçüm raporunu aç. Fotoğraf hâlâ yükleniyorsa daha uzun bekleyip yeniden görüntü al. Yükleme bittiği hâlde görselin boyutları okunamıyorsa tarayıcının seçtiği kaynağı kontrol et.</span></p>
 <a href="https://github.com/ufodia/formsemble/blob/main/skills/formsemble/references/browser-audit.md#check-images-before-rating-a-capture"><span lang="en">Read the image counts ↗</span><span lang="tr">Görsel sayılarını yorumla ↗</span></a>
+</details>
+<details class="setup" id="focus-return">
+<summary><span lang="en">Where does focus go after Escape?</span><span lang="tr">Esc’ye basınca odak nereye gidiyor?</span></summary>
+<p><span lang="en">Open a dialog with Enter and close it with Escape. The button may accept clicks again even if it lost keyboard focus. Look for the focus ring on the button or the intended next control, then press Tab to check the next step.</span><span lang="tr">İletişim kutusunu Enter ile açıp Esc ile kapat. Düğme tekrar tıklanabilir olsa da klavye odağı kaybolmuş olabilir. Odak çerçevesinin düğmede veya beklenen sonraki öğede göründüğünü kontrol et. Ardından Tab ile nereye geçtiğini dene.</span></p>
+<a href="https://github.com/ufodia/formsemble/blob/main/skills/formsemble/references/review.md#check-focus-after-a-dialog-closes"><span lang="en">Measure focus return ↗</span><span lang="tr">Odağın geri dönüşünü ölç ↗</span></a>
 </details>
 </div>
 <div class="clip">

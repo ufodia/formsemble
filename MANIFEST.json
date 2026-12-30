@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "files": [
     {
       "path": ".claude-plugin/marketplace.json",
@@ -33,7 +33,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "084534b010dd69bdc8cf9e996fdb1ff6539f032b12c922420bcbd5d57371d15c"
+      "sha256": "362805b9d745236c552a99b9791719aa503f3162e702ed634ee6564db51acc07"
     },
     {
       "path": "agents/ufodia-interaction-reviewer.toml",
@@ -73,11 +73,11 @@
     },
     {
       "path": "site/index.html",
-      "sha256": "244766f0f340794b1c3dd4da317a4403f33380ccb9732c3cb07c2a05795d0c43"
+      "sha256": "bf6a2b9e89813ef32566195ad72191c23c41179b98afbea607202814d3bd30ab"
     },
     {
       "path": "site/sitemap.xml",
-      "sha256": "21345d61c1fc00348c55b8eb9625393f475bdad5ab4d879607148a0de090a4ef"
+      "sha256": "0404cd903a0095014105f39f4f6ef398807a27b72826d532073d9dc55eefdb93"
     },
     {
       "path": "skills/formsemble/LICENSE",
@@ -85,7 +85,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "0ae2d005a81d7b2095ae7f4e01334850a2a2cf52d9e3affd8557ce46103cbd10"
+      "sha256": "f2693db65d91fd6f1dc4e9aec934af48452acf40ae29365b5db11a3996b0ffd1"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -201,7 +201,7 @@
     },
     {
       "path": "skills/formsemble/references/review.md",
-      "sha256": "ebab9aed8d14daa9ab2a8ab002a9eddec64113d087ef10cf1d5d1d2f086fce1e"
+      "sha256": "61764913cfa7dfd6ea62586db909ce1faab7df9eb21ff2e5b42afb1c4cba1ac1"
     },
     {
       "path": "skills/formsemble/references/studio-roles.md",
@@ -237,7 +237,7 @@
     },
     {
       "path": "skills/formsemble/scripts/target_watch.js",
-      "sha256": "65a2a1275cb96cb84969948f3d25d64bfb200fce4c755fa6a8979f50b1c4a158"
+      "sha256": "2a640df60a2d24e335821551beaa116d8c71675b01f23eadd5b28198849521b7"
     },
     {
       "path": "skills/formsemble/scripts/text_spacing.js",
@@ -281,7 +281,7 @@
     },
     {
       "path": "tests/test_target_watch.py",
-      "sha256": "0756c1ee0d9bbcf9a95797bf6d2b624d85c72a723f912652927167558efd906c"
+      "sha256": "a0affc254ea0a50d0747fb8a01c9123a9d545de724dd1baf1a37d487cf875c56"
     },
     {
       "path": "tests/test_text_spacing.py",

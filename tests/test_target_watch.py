@@ -9,6 +9,83 @@ SCRIPT = Path(__file__).resolve().parents[1] / "skills/formsemble/scripts/target
 
 @unittest.skipUnless(os.environ.get("FORMSEMBLE_TEST_CHROME") == "1", "opt-in local Chrome test")
 class TargetWatchTests(unittest.TestCase):
+    def test_keyboard_dialog_focus_returns_or_falls_back_to_body(self):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            for restore in (True, False):
+                with self.subTest(restore=restore):
+                    page = browser.new_page(offline=True)
+                    page.set_content("""<!doctype html><button id="privateID">Open</button>
+                        <dialog><button>privateText</button></dialog>""")
+                    page.add_script_tag(content=SCRIPT.read_text(encoding="utf-8"))
+                    page.evaluate("""restore => {
+                      const trigger = document.querySelector("button");
+                      const dialog = document.querySelector("dialog");
+                      trigger.onclick = () => {
+                        window.trace = watchTarget(trigger, 1000, {focus:true, motion:true});
+                        dialog.showModal();
+                      };
+                      if (!restore) dialog.onclose = () => trigger.blur();
+                    }""", restore)
+                    page.keyboard.press("Tab")
+                    page.keyboard.press("Enter")
+                    page.wait_for_function("document.querySelector('dialog button').matches(':focus')")
+                    page.evaluate("""() => new Promise(done =>
+                      requestAnimationFrame(() => requestAnimationFrame(() => done())))""")
+                    page.keyboard.press("Escape")
+                    result = page.evaluate("window.trace")
+                    self.assertEqual(page.evaluate("document.activeElement.tagName"), "BUTTON" if restore else "BODY")
+                    self.assertEqual(result["status"], "ok", result)
+                    self.assertEqual(result["motion"]["status"], "ok")
+                    self.assertEqual([item["state"] for item in result["changes"]], ["hit", "blocked", "hit"])
+                    self.assertEqual(result["focus"], dict(status="ok", startWithin=True, endWithin=restore,
+                                                           departures=1, returns=int(restore)))
+                    self.assertNotIn("private", str(result))
+                    page.close()
+
+    def test_focus_within_shadow_tree_and_interrupted_sampling(self):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            page = browser.new_page(offline=True)
+            page.set_content("<x-panel></x-panel><button>Outside</button>")
+            page.add_script_tag(content=SCRIPT.read_text(encoding="utf-8"))
+            report = page.evaluate("""async () => {
+              const host = document.querySelector("x-panel");
+              const root = host.attachShadow({mode:"open"});
+              root.innerHTML = '<button>First</button><button>Second</button>';
+              const [first, second] = root.children;
+              const next = () => new Promise(requestAnimationFrame);
+              const within = watchTarget(host, 700, {focus:true});
+              const inner = watchTarget(first, 700, {focus:true});
+              first.focus();
+              await next();
+              second.focus();
+              await next();
+              first.focus();
+              await next();
+              return Promise.all([within, inner]);
+            }""")
+            for count, result in zip((0, 1), report):
+                # First arrival from outside never counts as a return.
+                self.assertEqual(result["focus"], dict(status="ok", startWithin=False, endWithin=True,
+                                                       departures=count, returns=count))
+            for stop, status in (("blur", "ok"), ("hidden", "interrupted"), ("removed", "detached")):
+                with self.subTest(stop=stop):
+                    result = page.locator("x-panel").evaluate("""async (el, stop) => {
+                      const trace = watchTarget(el, 350, {focus:true});
+                      if (stop === "blur") document.hasFocus = () => false;
+                      if (stop === "hidden") document.dispatchEvent(new Event("visibilitychange"));
+                      if (stop === "removed") el.remove();
+                      const report = await trace;
+                      delete document.hasFocus;
+                      return report;
+                    }""", stop)
+                    self.assertEqual(result["status"], status)
+                    self.assertEqual(result["focus"]["status"], "incomplete")
+                    self.assertIsNone(result["focus"]["endWithin"])
+
     def test_opacity_timing_with_and_without_reduced_motion(self):
         from playwright.sync_api import sync_playwright
 
@@ -262,5 +339,6 @@ class TargetWatchTests(unittest.TestCase):
             stable = page.locator("button").evaluate("el => watchTarget(el, 500)")
             self.assertEqual(stable["status"], "ok")
             self.assertNotIn("motion", stable)
+            self.assertNotIn("focus", stable)
             self.assertEqual([row["state"] for row in stable["changes"]], ["hit"])
             self.assertGreater(stable["samples"], 1)

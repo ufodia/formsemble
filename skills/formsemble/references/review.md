@@ -108,6 +108,29 @@ For a short browser trace, select the persistent control in DevTools, run [targe
 
 For web components, select the actual control. A label projected into its slot can receive the pointer on its behalf. A layer outside the host can still block it. Closed shadow roots are unsupported. These checks draw on [gstack's transient-feedback review](https://github.com/garrytan/gstack/commit/8e8674724025061f596411e5f610247773702d46) and Impeccable's [notification layout](https://github.com/pbakaus/impeccable/commit/19af4c6250e4d993e4e19334eb37c768a2a03749) and [slotted controls](https://github.com/pbakaus/impeccable/commit/829aa9780f9f0e0e5df3e34245f1d0feb9d5a2bc). The probe is original.
 
+### Check focus after a dialog closes
+
+In a test page, select the persistent button that opens a dialog and load [target_watch.js](../scripts/target_watch.js). Run this once in DevTools. Tab to the button, press Enter, check focus inside the dialog, then press Escape within four seconds. Wait for the report before pressing another key. The timer starts on the button's first keydown, so the console can relinquish focus first.
+
+```js
+$0.addEventListener("keydown", function () {
+  watchTarget(this, 4000, { focus: true }).then(console.log);
+}, { capture: true, once: true });
+```
+
+In both Chrome fixtures the button goes from `hit` to `blocked` and back to `hit`. Only one regains focus. With both statuses `ok` and `focus.startWithin` true, compare the sampled results.
+
+| Scenario | `focus.departures` | `focus.returns` | `focus.endWithin` |
+|---|---:|---:|---|
+| Escape restores the opener | 1 | 1 | true |
+| Escape leaves focus on the page | 1 | 0 | false |
+
+The probe reads [`:focus-within`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:focus-within) on the selected control, including descendants. A first arrival is not a return. It records no key values or destination identifiers. An interrupted or unfocused sample leaves `focus.status` incomplete and `endWithin` null. Repeat in the foreground. Changes between frames can be missed.
+
+Check the visible focus indicator and the next Tab stop separately. If the opener disappeared or the task advances to a new row, verify that logical destination directly. The counts alone cannot establish focus containment, dialog closure or accessibility conformance.
+
+See the [WAI-ARIA dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). The independent probe addresses review cases in [Addy Osmani's accessibility skill](https://github.com/addyosmani/agent-skills/blob/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/accessibility-engineering/SKILL.md#L108) and [VS Code's accessibility skill](https://github.com/microsoft/vscode/blob/19d8695c7850ce9de247e151530a3effdb22649f/.github/skills/accessibility/SKILL.md#L67), both MIT.
+
 ### Compare motion on a control
 
 A Save button can fade for 240 ms while its center, size and hit state stay constant. Select the button in DevTools, load [target_watch.js](../scripts/target_watch.js) and start `await watchTarget($0, 3000, { motion: true })` just before triggering feedback. Repeat under reduced motion with the same initial state, viewport and input. For a comparison across products, keep the task fixed and record any states you could not reach.
