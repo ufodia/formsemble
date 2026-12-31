@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "files": [
     {
       "path": ".claude-plugin/marketplace.json",
@@ -33,7 +33,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "362805b9d745236c552a99b9791719aa503f3162e702ed634ee6564db51acc07"
+      "sha256": "2edfd39cb6bf2c36814ce30962e3de1dbd2c4577b7a98ced98091a22df364637"
     },
     {
       "path": "agents/ufodia-interaction-reviewer.toml",
@@ -73,11 +73,11 @@
     },
     {
       "path": "site/index.html",
-      "sha256": "bf6a2b9e89813ef32566195ad72191c23c41179b98afbea607202814d3bd30ab"
+      "sha256": "4e1eef66f2aa905784c38ecb030307bcaa7902b11baa2248ac3acf303770913c"
     },
     {
       "path": "site/sitemap.xml",
-      "sha256": "0404cd903a0095014105f39f4f6ef398807a27b72826d532073d9dc55eefdb93"
+      "sha256": "3dac9df351cf60b52cec45c3b0e7d814dfd59546c39be04be5a729001e24169b"
     },
     {
       "path": "skills/formsemble/LICENSE",
@@ -85,7 +85,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "f2693db65d91fd6f1dc4e9aec934af48452acf40ae29365b5db11a3996b0ffd1"
+      "sha256": "26629f9cafc62b436abdeb5d70db3de8c260ce7bc7c68b9e2e478f393c675cc0"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -201,7 +201,7 @@
     },
     {
       "path": "skills/formsemble/references/review.md",
-      "sha256": "61764913cfa7dfd6ea62586db909ce1faab7df9eb21ff2e5b42afb1c4cba1ac1"
+      "sha256": "acab6ed002dc1906a8ce64044525ddf75d8679efeb1051f68b741e0c3fcbf7bf"
     },
     {
       "path": "skills/formsemble/references/studio-roles.md",
@@ -230,6 +230,10 @@
     {
       "path": "skills/formsemble/scripts/interaction_sample.js",
       "sha256": "ebdd99f5f6f0a20282042a24cb77578ab2a25097b4f4dbd4100acfaa6bc43a8c"
+    },
+    {
+      "path": "skills/formsemble/scripts/row_toggle.js",
+      "sha256": "815f25a62fa81d9df69b3e26e6ba6a6d38ac64643028133a7a63f93084012c49"
     },
     {
       "path": "skills/formsemble/scripts/score_review.py",
@@ -270,6 +274,10 @@
     {
       "path": "tests/test_print_studio.py",
       "sha256": "721a2a45f3e07199c20f9ee63f0b39b30e1e1e9c9914864a310dbb3a98652306"
+    },
+    {
+      "path": "tests/test_row_toggle.py",
+      "sha256": "876f09d9fba6b41225f67d50c3e6511ff85c3be714193eba857089a8fea5d3ed"
     },
     {
       "path": "tests/test_score_review.py",

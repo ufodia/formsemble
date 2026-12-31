@@ -131,6 +131,30 @@ Check the visible focus indicator and the next Tab stop separately. If the opene
 
 See the [WAI-ARIA dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). The independent probe addresses review cases in [Addy Osmani's accessibility skill](https://github.com/addyosmani/agent-skills/blob/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/accessibility-engineering/SKILL.md#L108) and [VS Code's accessibility skill](https://github.com/microsoft/vscode/blob/19d8695c7850ce9de247e151530a3effdb22649f/.github/skills/accessibility/SKILL.md#L67), both MIT.
 
+### Verify which row changed
+
+Use this for a **single boolean toggle** in an isolated test list. Check which row the product says should change. Some shortcuts operate on the selection even when focus moves. Keep multi-select and bulk actions separate.
+
+1. Read the initial flags for two or more disposable records. Give each stable ID a distinct local alias. Keep the initial values as a separate snapshot. Avoid live customer records.
+2. In the example, preview A, close with Escape, then Tab to the star button for B and press Space. Check that focus and the visible star agree. Start observing before the action. If a write is expected, check the method, destination and intended record without retaining request bodies. A successful page load can coexist with a missing save.
+3. After the operation settles, reopen and obtain an independent read of **all** fixture rows. Allow the sort order to change. Compare by alias using [row_toggle.js](../scripts/row_toggle.js) as a local DevTools snippet, or apply the table by hand.
+
+```js
+checkRowToggle("B", [["A", false], ["B", false]], [["B", false], ["A", true]])
+// { status: "other_only", targetChanged: false, otherChanges: 1 }
+```
+
+| Saved changes | Result | Next check |
+|---|---|---|
+| Only B | `target_only` | Verify that the reopened UI reflects B. |
+| A instead of B | `other_only` | Inspect stale selections and handlers tied to row positions. |
+| Both | `also_others` | Inspect the scope of the write and unintended side effects. |
+| Neither | `unchanged` | Distinguish a missing write, a rejected write and a stale read. |
+
+Supply matching sets of at least two unique, nonblank string aliases paired with booleans. Missing, duplicate or incompatible rows give `incomplete`. If you cannot verify the source, freshness or completeness of a read, leave persistence unverified. The helper compares snapshots locally. It cannot prove which operation caused a change or count repeated writes.
+
+The offline Chrome test reproduces the same focus and immediate star in all four cases. The independent comparison builds on [Matthew Blode's keyboard review](https://github.com/mblode/agent-skills/blob/a9b041ecba47e8ee8aef5e65697a38f999d80b85/skills/ui-verification/probes/focus-walk.md#L61-L63) and [missing operation check](https://github.com/mblode/agent-skills/blob/a9b041ecba47e8ee8aef5e65697a38f999d80b85/skills/ui-verification/probes/console-network.md#L29-L31) (MIT).
+
 ### Compare motion on a control
 
 A Save button can fade for 240 ms while its center, size and hit state stay constant. Select the button in DevTools, load [target_watch.js](../scripts/target_watch.js) and start `await watchTarget($0, 3000, { motion: true })` just before triggering feedback. Repeat under reduced motion with the same initial state, viewport and input. For a comparison across products, keep the task fixed and record any states you could not reach.
