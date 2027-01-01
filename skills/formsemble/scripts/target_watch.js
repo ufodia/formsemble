@@ -2,6 +2,7 @@
 // await watchTarget($0, 5000) and perform the interaction under review.
 // For target-only animation timings pass { motion: true } as a third argument.
 // To track keyboard focus within the control, add { focus: true }.
+// Use { ariaHidden: true } to also check its markup while it has focus.
 function watchTarget(element, durationMs = 5000, options = {}) {
   function connected() {
     let root = element.getRootNode();
@@ -30,12 +31,16 @@ function watchTarget(element, durationMs = 5000, options = {}) {
     return false;
   }
 
+  function parentOf(node) {
+    return node.assignedSlot || node.parentElement || node.getRootNode().host;
+  }
+
   // Keep references only in memory while sampling. Scroll offsets are CSS pixels.
   function scrollParents() {
     const parents = [];
     let node = element;
     while (node) {
-      node = node.assignedSlot || node.parentElement || node.getRootNode().host;
+      node = parentOf(node);
       if (node && node !== document.scrollingElement) parents.push(node);
     }
     return parents;
@@ -57,9 +62,18 @@ function watchTarget(element, durationMs = 5000, options = {}) {
     throw new RangeError("Choose a duration from 100 to 30000 ms.");
   }
 
-  // Read only whether this target contains focus, including its shadow tree.
+  // Check the selected control and its ancestors, including slots in open roots.
+  // Attribute evidence alone cannot establish what a screen reader announces.
+  function hasHiddenMarkup() {
+    for (let node = element; node; node = parentOf(node)) {
+      if (node.getAttribute("aria-hidden")?.toLowerCase() === "true") return true;
+    }
+    return false;
+  }
+
   // Never move focus or collect the identity of the element that received it.
-  const focus = options?.focus === true ? {
+  const ariaHidden = options?.ariaHidden === true ? { observed: null, end: null } : null;
+  const focus = options?.focus === true || ariaHidden ? {
     status: "ok", startWithin: null, endWithin: null, departures: 0, returns: 0,
   } : null;
   function sampleFocus() {
@@ -74,6 +88,10 @@ function watchTarget(element, durationMs = 5000, options = {}) {
       if (focus.endWithin === true && !within) focus.departures++;
       if (focus.endWithin === false && within && focus.departures > focus.returns) focus.returns++;
       focus.endWithin = within;
+      if (ariaHidden) {
+        ariaHidden.end = within ? hasHiddenMarkup() : null;
+        if (within && !ariaHidden.observed) ariaHidden.observed = ariaHidden.end;
+      }
     } catch {
       focus.status = "incomplete";
     }
@@ -170,6 +188,10 @@ function watchTarget(element, durationMs = 5000, options = {}) {
         if (status === "ok" && !document.hidden && connected()) sampleFocus();
         else focus.status = "incomplete";
         if (focus.status !== "ok") focus.endWithin = null;
+        if (ariaHidden) {
+          if (focus.status !== "ok") ariaHidden.end = null;
+          focus.ariaHidden = ariaHidden;
+        }
         result.focus = focus;
       }
       if (motion) {

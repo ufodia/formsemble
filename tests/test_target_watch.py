@@ -9,6 +9,60 @@ SCRIPT = Path(__file__).resolve().parents[1] / "skills/formsemble/scripts/target
 
 @unittest.skipUnless(os.environ.get("FORMSEMBLE_TEST_CHROME") == "1", "opt-in local Chrome test")
 class TargetWatchTests(unittest.TestCase):
+    def test_tab_reaches_a_control_under_aria_hidden_before_and_after_repair(self):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            for width, reduced in ((390, True), (1366, False)):
+                page = browser.new_page(offline=True, viewport={"width": width, "height": 780},
+                                        reduced_motion="reduce" if reduced else "no-preference")
+                for hidden in (True, False):
+                    with self.subTest(width=width, hidden=hidden):
+                        page.set_content("""<!doctype html><main aria-hidden="true">
+                            <button aria-hidden="false" id="privateID">privateLabel</button>
+                            <span aria-hidden="true">Decorative</span></main>""")
+                        page.add_script_tag(content=SCRIPT.read_text(encoding="utf-8"))
+                        page.evaluate("""hidden => {
+                          if (!hidden) document.querySelector("main").removeAttribute("aria-hidden");
+                          document.querySelector("button").onfocus = function () {
+                            window.trace = watchTarget(this, 350, {ariaHidden:true});
+                          };
+                        }""", hidden)
+                        page.keyboard.press("Tab")
+                        result = page.evaluate("window.trace")
+                        self.assertEqual(result["status"], "ok", result)
+                        self.assertEqual([x["state"] for x in result["changes"]], ["hit"])
+                        focus = result["focus"]
+                        self.assertTrue(focus["startWithin"] and focus["endWithin"])
+                        self.assertEqual(focus["status"], "ok")
+                        self.assertEqual(focus["ariaHidden"], {"observed": hidden, "end": hidden})
+                        self.assertNotIn("private", str(result))
+                page.close()
+
+    def test_aria_hidden_samples_follow_slots_and_distinguish_unobserved_focus(self):
+        from playwright.sync_api import sync_playwright
+
+        with sync_playwright() as driver, driver.chromium.launch(channel="chrome") as browser:
+            page = browser.new_page(offline=True)
+            page.set_content('<x-panel><button>Save</button></x-panel><button aria-hidden="true">Other</button>')
+            page.add_script_tag(content=SCRIPT.read_text(encoding="utf-8"))
+            result = page.evaluate("""async () => {
+              const root = document.querySelector("x-panel").attachShadow({mode:"open"});
+              root.innerHTML = '<div aria-hidden="true"><slot></slot></div>';
+              const [save, other] = document.querySelectorAll("button");
+              save.focus();
+              const watch = el => watchTarget(el, 450, {ariaHidden:true});
+              const reports = [watch(save), watch(other)];
+              root.firstChild.removeAttribute("aria-hidden");
+              await Promise.all(reports);
+              save.setAttribute("aria-hidden", "true");
+              reports.push(watch(save));
+              return Promise.all(reports);
+            }""")
+            self.assertEqual(result[0]["focus"]["ariaHidden"], {"observed": True, "end": False})
+            self.assertEqual(result[1]["focus"]["ariaHidden"], {"observed": None, "end": None})
+            self.assertEqual(result[2]["focus"]["ariaHidden"], {"observed": True, "end": True})
+
     def test_keyboard_dialog_focus_returns_or_falls_back_to_body(self):
         from playwright.sync_api import sync_playwright
 
@@ -74,7 +128,7 @@ class TargetWatchTests(unittest.TestCase):
             for stop, status in (("blur", "ok"), ("hidden", "interrupted"), ("removed", "detached")):
                 with self.subTest(stop=stop):
                     result = page.locator("x-panel").evaluate("""async (el, stop) => {
-                      const trace = watchTarget(el, 350, {focus:true});
+                      const trace = watchTarget(el, 350, {ariaHidden:true});
                       if (stop === "blur") document.hasFocus = () => false;
                       if (stop === "hidden") document.dispatchEvent(new Event("visibilitychange"));
                       if (stop === "removed") el.remove();
@@ -85,6 +139,7 @@ class TargetWatchTests(unittest.TestCase):
                     self.assertEqual(result["status"], status)
                     self.assertEqual(result["focus"]["status"], "incomplete")
                     self.assertIsNone(result["focus"]["endWithin"])
+                    self.assertIsNone(result["focus"]["ariaHidden"]["end"])
 
     def test_opacity_timing_with_and_without_reduced_motion(self):
         from playwright.sync_api import sync_playwright

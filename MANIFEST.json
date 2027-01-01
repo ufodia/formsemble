@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "formsemble",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "files": [
     {
       "path": ".claude-plugin/marketplace.json",
@@ -33,7 +33,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "2edfd39cb6bf2c36814ce30962e3de1dbd2c4577b7a98ced98091a22df364637"
+      "sha256": "396c711a18669fa93e2fc016157adf19dfc32d03f7ed3813a1f4524e2d42a9e9"
     },
     {
       "path": "agents/ufodia-interaction-reviewer.toml",
@@ -85,7 +85,7 @@
     },
     {
       "path": "skills/formsemble/SKILL.md",
-      "sha256": "26629f9cafc62b436abdeb5d70db3de8c260ce7bc7c68b9e2e478f393c675cc0"
+      "sha256": "11194d758708e374a76cef2b348fd9bf9ad82bb43ff4813c112498ff86045447"
     },
     {
       "path": "skills/formsemble/agents/openai.yaml",
@@ -201,7 +201,7 @@
     },
     {
       "path": "skills/formsemble/references/review.md",
-      "sha256": "acab6ed002dc1906a8ce64044525ddf75d8679efeb1051f68b741e0c3fcbf7bf"
+      "sha256": "ec62c22d1a72990878a90388802c4de85750f3102f43de9ae211c6af983c9e49"
     },
     {
       "path": "skills/formsemble/references/studio-roles.md",
@@ -241,7 +241,7 @@
     },
     {
       "path": "skills/formsemble/scripts/target_watch.js",
-      "sha256": "2a640df60a2d24e335821551beaa116d8c71675b01f23eadd5b28198849521b7"
+      "sha256": "7bc88c9553f0de6add662d8fc8fae07dfe094941c67f52afacd3aeec07928302"
     },
     {
       "path": "skills/formsemble/scripts/text_spacing.js",
@@ -289,7 +289,7 @@
     },
     {
       "path": "tests/test_target_watch.py",
-      "sha256": "a0affc254ea0a50d0747fb8a01c9123a9d545de724dd1baf1a37d487cf875c56"
+      "sha256": "f89c61fcba909ae43db9b583f6855786c482d9a9c965be789da5d8734d8d6850"
     },
     {
       "path": "tests/test_text_spacing.py",

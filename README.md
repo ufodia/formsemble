@@ -29,7 +29,7 @@ After cloning, open [site/index.html](site/index.html) in your browser for the l
 
 <p align="center">
   <a href="LICENSE"><strong>MIT</strong></a>
-  &nbsp;·&nbsp; v1.13.0
+  &nbsp;·&nbsp; v1.14.0
   &nbsp;·&nbsp; Codex and Claude Code formats
   &nbsp;·&nbsp; Python is optional for the design workflow
 </p>
@@ -80,6 +80,7 @@ A sign-in screen can load quickly and return HTTP 200. Add [`--expect-visible '#
 | Check adjacent controls | [Hover sampling](skills/formsemble/references/browser-audit.md#check-a-neighboring-control-on-hover) measures movement and checks whether the original pointer location still reaches the intended control. |
 | Investigate a blocked tap | [Watch a persistent control](skills/formsemble/references/review.md#check-the-action-behind-a-notification) while a notification appears and fades. |
 | Find lost keyboard focus | [Trace the opener](skills/formsemble/references/review.md#check-focus-after-a-dialog-closes) with `{ focus: true }`. After Escape the button can be clickable again while keyboard focus has fallen back to the page. |
+| Check what still hides a focused button | [Replay Tab or Escape](skills/formsemble/references/review.md#check-aria-hidden-during-focus) with `{ ariaHidden: true }`. A dialog can return focus while its opener still sits under `aria-hidden="true"`. |
 | Catch a save on the wrong row | [Compare saved flags](skills/formsemble/references/review.md#verify-which-row-changed) with `checkRowToggle`. Starring B can appear to succeed while a fresh read shows that only A changed. |
 | Reproduce a jumping button | [Trace displacement after input](skills/formsemble/references/review.md#trace-a-jump-after-input) and check whether the original point still reaches the control. |
 

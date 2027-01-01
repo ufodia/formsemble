@@ -129,6 +129,29 @@ The probe reads [`:focus-within`](https://developer.mozilla.org/en-US/docs/Web/C
 
 Check the visible focus indicator and the next Tab stop separately. If the opener disappeared or the task advances to a new row, verify that logical destination directly. The counts alone cannot establish focus containment, dialog closure or accessibility conformance.
 
+### Check aria-hidden during focus
+
+Select the actual button in DevTools and load [target_watch.js](../scripts/target_watch.js). To test keyboard arrival, run the following, return to the page and Tab to the button. For dialog return, use the keydown example above with the same option and close with Escape.
+
+```js
+$0.addEventListener("focus", function () {
+  watchTarget(this, 1500, { ariaHidden: true }).then(console.log);
+}, { once: true });
+```
+
+Read both statuses first. When both are `ok`, `focus.ariaHidden.observed` records whether any focused sample found `aria-hidden="true"` on the selected control or its ancestors. The walk follows slots and open shadow hosts. A descendant's `false` cannot cancel a parent's `true`. The probe checks the selected control upward, so select the inner button rather than its panel.
+
+| Observed | End | Next step |
+|---|---|---|
+| `true` | `true` | Inspect the lingering attribute. In a custom dialog, restore the background before returning focus. Replay Tab and Escape. |
+| `true` | `false` | The attribute cleared by the last focused frame. Check the ordering during the transition. |
+| `false` | `false` | No matching attribute was sampled while focused. Inspect the accessibility tree and test the announcement with a screen reader. |
+| Any | `null` | Focus ended outside the target or the trace was incomplete. A null observation means no focused sample. |
+
+In the offline keyboard fixture the same button receives focus and keeps its center hit before and after repair. Removing the stale attribute from its parent changes both values from `true` to `false`. Leave unrelated decorative icons hidden.
+
+This is a sampled markup check. It can miss changes between frames or inside closed roots. Verify actual sequential navigation separately from programmatic focus. [W3C ACT 6cfa84](https://www.w3.org/WAI/standards-guidelines/act/rules/6cfa84/) relates to WCAG 4.1.2 and assumes a stable hidden state. The trace alone cannot decide conformance or what a browser exposes. The [ARIA review by mrKanoh](https://github.com/mrKanoh/wcag-accessibility-audit-skill/blob/0ef93976748c068989baa9dbe67ad892fe570a17/references/semantic-html-and-aria.md) (MIT) prompted this independent check.
+
 See the [WAI-ARIA dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). The independent probe addresses review cases in [Addy Osmani's accessibility skill](https://github.com/addyosmani/agent-skills/blob/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/accessibility-engineering/SKILL.md#L108) and [VS Code's accessibility skill](https://github.com/microsoft/vscode/blob/19d8695c7850ce9de247e151530a3effdb22649f/.github/skills/accessibility/SKILL.md#L67), both MIT.
 
 ### Verify which row changed

@@ -108,7 +108,7 @@ For jumps, shrinking targets or missed inputs, [trace the control and its neighb
 
 When comparing feedback on a stationary control, [sample its animation timings](references/review.md#compare-motion-on-a-control) during the same action with each motion preference.
 
-When a dialog closes, [trace focus on its opener](references/review.md#check-focus-after-a-dialog-closes) and verify the next keyboard action.
+When a dialog closes, [trace focus on its opener](references/review.md#check-focus-after-a-dialog-closes) and verify the next keyboard action. If the page hides background controls from assistive technology, [check for stale ARIA state while focused](references/review.md#check-aria-hidden-during-focus).
 
 For a keyboard toggle in a list, [compare the saved target and its neighbors](references/review.md#verify-which-row-changed) after reopening. Follow stable records through any reordering.
 
